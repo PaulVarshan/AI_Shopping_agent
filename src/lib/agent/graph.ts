@@ -50,6 +50,7 @@ const mockProducts = [
 
 // Node: analyzeIntent
 async function analyzeIntent(state: typeof ShoppingState.State) {
+  console.log("Intent Node", state);
   const lastMessage = state.messages[state.messages.length - 1].content.toString();
 
   const intentSchema = z.object({
@@ -81,6 +82,7 @@ async function analyzeIntent(state: typeof ShoppingState.State) {
 
 // Node: guardrailNode
 async function guardrailNode(state: typeof ShoppingState.State) {
+  console.log("Guardrail Node", state);
   const language = state.language;
   let responseText = "I'm designed to help with shopping, product recommendations, and orders only.";
   
@@ -95,6 +97,7 @@ async function guardrailNode(state: typeof ShoppingState.State) {
 
 // Node: searchProducts
 async function searchProducts(state: typeof ShoppingState.State) {
+  console.log("Search Node", state);
   const lastMessage = state.messages[state.messages.length - 1].content.toString().toLowerCase();
   
   let results = mockProducts.filter(p => 
@@ -116,6 +119,7 @@ async function searchProducts(state: typeof ShoppingState.State) {
 
 // Node: recommendationEngine
 async function recommendationEngine(state: typeof ShoppingState.State) {
+  console.log("Recommendation Node", state);
   const resultsStr = JSON.stringify(state.searchResults, null, 2);
   const userMessage = state.messages[state.messages.length - 1].content;
   
@@ -145,9 +149,11 @@ If the language is Singlish, use Singlish. If Sinhala, use Sinhala characters.
 
 // Placeholder Nodes
 async function mockTrackOrder(state: typeof ShoppingState.State) {
+  console.log("Track Order Node", state);
   return { messages: [new AIMessage("Order tracking is not yet fully implemented. Please check back later.")] };
 }
 async function mockDeliveryInfo(state: typeof ShoppingState.State) {
+  console.log("Delivery Info Node", state);
   return { messages: [new AIMessage("Delivery info functionality is coming soon.")] };
 }
 
