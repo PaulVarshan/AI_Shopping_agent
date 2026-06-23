@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { app } from '../../../lib/agent/graph';
+import { HumanMessage } from '@langchain/core/messages';
 
 export async function POST(request: Request) {
   try {
@@ -12,11 +14,16 @@ export async function POST(request: Request) {
       );
     }
 
-    // Mock delay to simulate network/processing time
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    // Invoke the LangGraph app with the user's message
+    const state = await app.invoke({
+      messages: [new HumanMessage(message)],
+    });
+
+    // The final state's messages array will end with the AI's response
+    const finalMessage = state.messages[state.messages.length - 1];
 
     return NextResponse.json({
-      message: "Hello! How can I help you shop today?"
+      message: finalMessage.content
     });
   } catch (error) {
     console.error('Error in chat API:', error);
