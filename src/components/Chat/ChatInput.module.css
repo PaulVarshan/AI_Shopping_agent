@@ -1,0 +1,78 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.inputArea {
+  display: flex;
+  align-items: center;
+  background-color: var(--bg-input);
+  border-radius: 30px;
+  padding: 0.5rem 1rem;
+  gap: 0.8rem;
+}
+
+.iconButton {
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s;
+  padding: 0.5rem;
+}
+
+.iconButton:hover {
+  color: var(--text-primary);
+}
+
+.input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  outline: none;
+  padding: 0.5rem 0;
+}
+
+.input::placeholder {
+  color: var(--text-secondary);
+}
+
+.sendButton {
+  background-color: var(--accent);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+}
+
+.sendButton:hover {
+  background-color: var(--accent-dark);
+}
+
+.suggestions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.suggestionPill {
+  background-color: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--text-secondary);
+  padding: 0.6rem 1.2rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  transition: all 0.2s;
+}
+
+.suggestionPill:hover {
+  border-color: var(--text-primary);
+  color: var(--text-primary);
+}

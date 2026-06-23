@@ -1,13 +1,17 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --background: #161A19; /* dark greenish gray body background */
+  --foreground: #FFFFFF;
+  --bg-panel: #222426; /* chat window background */
+  --bg-message-bot: #383A3C;
+  --bg-message-user: #2DF1C1;
+  --bg-card: #2A2D30;
+  --bg-input: #2E3033;
+  --text-primary: #FFFFFF;
+  --text-secondary: #A0A5AA;
+  --text-user-message: #0F3D30;
+  --accent: #2DF1C1; /* teal */
+  --accent-dark: #20B38E;
+  --border-color: #383A3C;
 }
 
 html {
@@ -42,8 +46,13 @@ a {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: inherit;
+}
+
+input {
+  font-family: inherit;
 }

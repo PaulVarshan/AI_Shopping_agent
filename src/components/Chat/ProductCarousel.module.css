@@ -1,0 +1,19 @@
+.carouselContainer {
+  width: 100%;
+  overflow: hidden;
+  margin: 1rem 0;
+}
+
+.carousel {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  padding-bottom: 1rem;
+  /* Hide scrollbar for Chrome, Safari and Opera */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none;  /* IE and Edge */
+}
+
+.carousel::-webkit-scrollbar {
+  display: none;
+}
