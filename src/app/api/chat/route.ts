@@ -23,7 +23,8 @@ export async function POST(request: Request) {
     const finalMessage = state.messages[state.messages.length - 1];
 
     return NextResponse.json({
-      message: finalMessage.content
+      message: finalMessage.content,
+      products: state.searchResults || []
     });
   } catch (error) {
     console.error('Error in chat API:', error);

@@ -1,0 +1,41 @@
+import { SystemMessage } from "@langchain/core/messages";
+import { ChatOpenAI } from "@langchain/openai";
+import { ShoppingState } from "../state";
+
+const model = new ChatOpenAI({
+  modelName: "gpt-4o-mini",
+  temperature: 0,
+});
+
+export async function recommendationEngine(state: typeof ShoppingState.State) {
+  console.log("Recommendation Node", state);
+  const resultsStr = JSON.stringify(state.searchResults, null, 2);
+  const userMessage = state.messages[state.messages.length - 1].content;
+  
+  const prompt = `
+You are an expert shopping assistant for Kapruka (a Sri Lankan e-commerce site).
+The user is looking for products. Their request: "${userMessage}"
+Detected Language: ${state.language}
+Budget: ${state.budget ? state.budget + ' LKR' : 'Not specified'}
+
+Here are the products found in our database that match their criteria:
+${resultsStr}
+
+Your task is to provide a very brief 1-2 sentence conversational response acknowledging their request.
+For example: "Here are some great chocolate options for you!" or "I found these top-rated gifts that match your budget."
+
+CRITICAL UI INSTRUCTION:
+DO NOT list the products, do not explain them, and DO NOT include any images, markdown links, or prices in your text response. 
+The frontend application will automatically display rich UI product cards below your text message. 
+Keep your text EXTREMELY brief.
+
+Important: Reply entirely in the user's detected language (${state.language}). 
+If the language is Singlish, use Singlish. If Sinhala, use Sinhala characters.
+`;
+
+  const response = await model.invoke([
+    new SystemMessage(prompt)
+  ]);
+
+  return { messages: [response] };
+}

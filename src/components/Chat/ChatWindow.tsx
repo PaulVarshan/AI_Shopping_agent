@@ -13,29 +13,11 @@ interface Message {
   text: string;
   time: string;
   isUser: boolean;
+  products?: any[];
 }
 
 const ChatWindow: React.FC = () => {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: '1',
-      text: "Welcome back! I'm here to help you find something calming today.",
-      time: "10:24 AM",
-      isUser: false,
-    },
-    {
-      id: '2',
-      text: "I'm looking for some essential oils for my office.",
-      time: "10:25 AM",
-      isUser: true,
-    },
-    {
-      id: '3',
-      text: "Great choice. Here are our top-rated calming scents for workspace focus:",
-      time: "10:25 AM",
-      isUser: false,
-    }
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSendMessage = async (text: string) => {
@@ -64,12 +46,14 @@ const ChatWindow: React.FC = () => {
       }
 
       const data = await response.json();
+      console.log("RECEIVED API DATA:", data);
 
       const newBotMessage: Message = {
         id: (Date.now() + 1).toString(),
         text: data.message,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         isUser: false,
+        products: data.products || [],
       };
 
       setMessages(prev => [...prev, newBotMessage]);
@@ -99,28 +83,38 @@ const ChatWindow: React.FC = () => {
               time={msg.time}
               isUser={msg.isUser}
             />
-            {/* Keeping the existing static ProductCarousel after the 3rd initial message for the mock UI */}
-            {index === 2 && (
-              <ProductCarousel>
-                <ProductCard 
-                  image="/product-lavender.png"
-                  title="Lavender Mist"
-                  price="$24.00"
-                  topRated={true}
-                />
-                <ProductCard 
-                  image="/product-eucalyptus.png"
-                  title="Eucalyptus Breeze"
-                  price="$21.50"
-                  topRated={false}
-                />
-                <ProductCard 
-                  image="/product-lemon.png"
-                  title="Lemon Zest Bloom"
-                  price="$19.00"
-                  topRated={false}
-                />
-              </ProductCarousel>
+
+            {msg.products && msg.products.length > 0 && (
+              <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', padding: '10px 0', minHeight: '280px', flexShrink: 0 }}>
+                {msg.products.map((product: any, idx: number) => (
+                  <div 
+                    key={product.id || idx} 
+                    style={{
+                      backgroundColor: '#2a2a35', 
+                      borderRadius: '8px', 
+                      width: '220px', 
+                      flexShrink: 0, 
+                      display: 'flex', 
+                      flexDirection: 'column', 
+                      overflow: 'hidden',
+                      border: '1px solid rgba(255,255,255,0.1)',
+                      cursor: 'pointer'
+                    }}
+                    onClick={() => product.url && window.open(product.url, '_blank')}
+                  >
+                    <div style={{ width: '100%', height: '160px', backgroundColor: '#fff', position: 'relative' }}>
+                      <span style={{ position: 'absolute', bottom: 0, left: 0, backgroundColor: '#3b236d', color: '#fff', padding: '4px 8px', fontSize: '11px', fontWeight: 'bold' }}>kapruka</span>
+                      <img src={product.image_url || ""} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '10px' }} />
+                    </div>
+                    <div style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <h3 style={{ fontSize: '13px', margin: 0, color: '#ccc', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{product.name}</h3>
+                      <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#fff', marginTop: '4px' }}>
+                        {product.price?.amount ? `RS.${product.price.amount}` : ""}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             )}
           </React.Fragment>
         ))}

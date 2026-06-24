@@ -1,92 +1,79 @@
 .card {
   background-color: var(--bg-card);
-  border-radius: 12px;
+  border-radius: 8px;
   overflow: hidden;
   width: 220px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.3);
 }
 
 .imageContainer {
   position: relative;
   width: 100%;
-  height: 140px;
+  height: 180px;
+  background-color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .image {
-  object-fit: cover;
+  object-fit: contain;
   width: 100%;
   height: 100%;
+  padding: 1rem;
 }
 
-.badge {
+.kaprukaBadge {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  background-color: rgba(30, 40, 40, 0.8);
-  color: var(--accent);
-  font-size: 0.65rem;
-  font-weight: 700;
-  padding: 4px 8px;
-  border-radius: 4px;
+  bottom: 0px;
+  left: 0px;
+  background-color: #3b236d;
+  color: #fff;
+  font-family: sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  letter-spacing: 0.5px;
   z-index: 1;
 }
 
 .content {
-  padding: 1rem;
+  padding: 0.8rem;
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
+  gap: 0.4rem;
 }
 
 .title {
-  color: var(--text-primary);
-  font-size: 0.9rem;
-  font-weight: 600;
+  color: var(--text-secondary, #cccccc);
+  font-size: 0.85rem;
+  font-weight: 400;
   margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.4;
 }
 
 .priceRow {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  margin-top: 2px;
 }
 
 .price {
-  color: var(--accent);
-  font-size: 1.25rem;
+  color: var(--text-primary, #ffffff);
+  font-size: 1.1rem;
   font-weight: 500;
-}
-
-.cartButton {
-  background-color: rgba(255, 255, 255, 0.05);
-  color: var(--accent);
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.2s;
-}
-
-.cartButton:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
-.viewDetails {
-  width: 100%;
-  padding: 0.6rem;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 6px;
-  color: var(--text-secondary);
-  font-size: 0.8rem;
-  font-weight: 500;
-  transition: all 0.2s;
-}
-
-.viewDetails:hover {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
 }
