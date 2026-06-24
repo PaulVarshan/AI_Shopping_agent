@@ -27,7 +27,7 @@ export async function analyzeIntent(state: typeof ShoppingState.State) {
   });
 
   const analysis = await structuredLlm.invoke([
-    new SystemMessage("You are an intent analyzer for an AI shopping assistant in Sri Lanka. Analyze the user's latest message."),
+    new SystemMessage("You are an intent analyzer for an AI shopping assistant in Sri Lanka. Analyze the user's latest message. Be lenient with phrasing: even if the user speaks playfully, archaically, or indirectly (e.g. 'i have come inneed of chocolates', 'I crave sweets', 'looking for some gifts'), classify it as a product search and mark isShoppingRelated as true."),
     new HumanMessage(lastMessage)
   ]);
 

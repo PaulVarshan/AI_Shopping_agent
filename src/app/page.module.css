@@ -2,14 +2,14 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(circle at top left, rgba(45, 241, 193, 0.05) 0%, transparent 40%),
-              radial-gradient(circle at bottom right, rgba(45, 241, 193, 0.02) 0%, transparent 40%);
+  background-color: #0d0d0d;
 }
 
 .content {
   flex: 1;
   display: flex;
   justify-content: center;
-  align-items: center;
-  padding: 2rem;
+  align-items: flex-start;
+  padding: 0;
+  width: 100%;
 }

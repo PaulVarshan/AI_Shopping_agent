@@ -1,41 +1,99 @@
-.messageContainer {
+.messageWrapper {
   display: flex;
-  flex-direction: column;
-  margin-bottom: 1.5rem;
-  max-width: 80%;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  width: 100%;
 }
 
-.userContainer {
-  align-self: flex-end;
+.userWrapper {
+  justify-content: flex-end;
+}
+
+.botWrapper {
+  justify-content: flex-start;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #fff;
+  color: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+
+.messageContent {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  width: 100%;
+}
+
+.userWrapper .messageContent {
+  max-width: 70%;
   align-items: flex-end;
 }
 
-.botContainer {
-  align-self: flex-start;
-  align-items: flex-start;
-}
-
 .bubble {
-  padding: 1.25rem;
-  border-radius: 12px;
   font-size: 0.95rem;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
 .botBubble {
-  background-color: var(--bg-message-bot);
-  color: var(--text-primary);
-  border-bottom-left-radius: 4px;
+  color: #fff;
+  background-color: transparent;
 }
 
 .userBubble {
-  background-color: var(--bg-message-user);
-  color: var(--text-user-message);
-  border-bottom-right-radius: 4px;
+  background-color: #2f2f2f;
+  color: #fff;
+  padding: 0.8rem 1.2rem;
+  border-radius: 20px;
 }
 
-.time {
+.actionButtons {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   margin-top: 0.5rem;
-  font-size: 0.7rem;
-  color: var(--text-secondary);
+}
+
+.actionBtn {
+  background: transparent;
+  border: none;
+  color: #8e8e8e;
+  cursor: pointer;
+  padding: 0.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s;
+  border-radius: 4px;
+}
+
+.actionBtn:hover {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.sourcesBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.sourcesBtn:hover {
+  background: rgba(255, 255, 255, 0.2);
 }

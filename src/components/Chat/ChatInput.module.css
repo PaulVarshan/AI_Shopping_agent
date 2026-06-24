@@ -1,78 +1,76 @@
-.container {
+.wrapper {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  margin-top: 1rem;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
 }
 
 .inputArea {
   display: flex;
   align-items: center;
-  background-color: var(--bg-input);
+  background-color: #212121;
   border-radius: 30px;
-  padding: 0.5rem 1rem;
-  gap: 0.8rem;
+  padding: 0.5rem 0.5rem;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 1200px;
 }
 
 .iconButton {
-  color: var(--text-secondary);
+  color: #b4b4b4;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: color 0.2s;
+  background: transparent;
+  border: none;
+  cursor: pointer;
   padding: 0.5rem;
+  border-radius: 50%;
+  transition: all 0.2s;
 }
 
 .iconButton:hover {
-  color: var(--text-primary);
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.1);
 }
 
 .input {
   flex: 1;
   background: transparent;
   border: none;
-  color: var(--text-primary);
-  font-size: 0.95rem;
+  color: #fff;
+  font-size: 1rem;
   outline: none;
   padding: 0.5rem 0;
 }
 
 .input::placeholder {
-  color: var(--text-secondary);
+  color: #8e8e8e;
 }
 
 .sendButton {
-  background-color: var(--accent);
-  width: 40px;
-  height: 40px;
+  background-color: transparent;
+  color: #8e8e8e;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 0.2s;
-}
-
-.sendButton:hover {
-  background-color: var(--accent-dark);
-}
-
-.suggestions {
-  display: flex;
-  gap: 1rem;
-  justify-content: center;
-}
-
-.suggestionPill {
-  background-color: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: var(--text-secondary);
-  padding: 0.6rem 1.2rem;
-  border-radius: 20px;
-  font-size: 0.8rem;
+  border: none;
   transition: all 0.2s;
 }
 
-.suggestionPill:hover {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
+.sendButton.active {
+  background-color: #fff;
+  color: #000;
+  cursor: pointer;
+}
+
+.disclaimer {
+  color: #8e8e8e;
+  font-size: 0.75rem;
+  text-align: center;
+  margin-top: 0.2rem;
 }
