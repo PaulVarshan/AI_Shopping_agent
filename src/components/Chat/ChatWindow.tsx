@@ -33,12 +33,15 @@ const ChatWindow: React.FC = () => {
     setIsLoading(true);
 
     try {
+      const chatHistory = messages.map(m => ({ role: m.isUser ? 'user' : 'assistant', content: m.text }));
+      chatHistory.push({ role: 'user', content: text });
+
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ message: text }),
+        body: JSON.stringify({ message: text, messages: chatHistory }),
       });
 
       if (!response.ok) {

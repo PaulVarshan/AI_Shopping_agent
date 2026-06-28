@@ -1,22 +1,31 @@
 import { NextResponse } from 'next/server';
 import { app } from '../../../lib/agent/graph';
-import { HumanMessage } from '@langchain/core/messages';
+import { HumanMessage, AIMessage } from '@langchain/core/messages';
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { message } = body;
+    const { message, messages } = body;
 
-    if (!message || typeof message !== 'string') {
+    let inputMessages = [];
+    if (messages && Array.isArray(messages)) {
+      inputMessages = messages.map((m: any) => 
+        m.role === 'user' ? new HumanMessage(m.content) : new AIMessage(m.content)
+      );
+    } else if (message) {
+      inputMessages = [new HumanMessage(message)];
+    }
+
+    if (inputMessages.length === 0) {
       return NextResponse.json(
-        { error: 'Message is required and must be a string' },
+        { error: 'Messages are required' },
         { status: 400 }
       );
     }
 
-    // Invoke the LangGraph app with the user's message
+    // Invoke the LangGraph app with the user's message history
     const state = await app.invoke({
-      messages: [new HumanMessage(message)],
+      messages: inputMessages,
     });
 
     // The final state's messages array will end with the AI's response
