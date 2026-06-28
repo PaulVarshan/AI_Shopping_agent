@@ -22,6 +22,10 @@ export const ShoppingState = Annotation.Root({
     reducer: (x, y) => y ?? x,
     default: () => null,
   }),
+  searchQuery: Annotation<string | null>({
+    reducer: (x, y) => y ?? x,
+    default: () => null,
+  }),
   searchResults: Annotation<any[]>({
     reducer: (x, y) => y ?? x,
     default: () => [],

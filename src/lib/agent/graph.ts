@@ -5,6 +5,7 @@ import { guardrailNode } from "./nodes/guardrailNode";
 import { greetingNode } from "./nodes/greetingNode";
 import { smalltalkNode } from "./nodes/smalltalkNode";
 import { farewellNode } from "./nodes/farewellNode";
+import { queryBuilderNode } from "./nodes/queryBuilderNode";
 import { searchProducts } from "./nodes/searchProducts";
 import { recommendationEngine } from "./nodes/recommendationEngine";
 import { mockTrackOrder, mockDeliveryInfo } from "./nodes/placeholders";
@@ -25,7 +26,7 @@ function routeAfterIntent(state: typeof ShoppingState.State) {
   }
   
   if (state.intent?.type === "search_products") {
-    return "searchProducts";
+    return "queryBuilderNode";
   }
 
   if (state.intent?.type === "track_order") {
@@ -46,6 +47,7 @@ const workflow = new StateGraph(ShoppingState)
   .addNode("greetingNode", greetingNode)
   .addNode("smalltalkNode", smalltalkNode)
   .addNode("farewellNode", farewellNode)
+  .addNode("queryBuilderNode", queryBuilderNode)
   .addNode("searchProducts", searchProducts)
   .addNode("recommendationEngine", recommendationEngine)
   .addNode("mockTrackOrder", mockTrackOrder)
@@ -54,6 +56,7 @@ const workflow = new StateGraph(ShoppingState)
   // Define the flow
   .addEdge("__start__", "analyzeIntent")
   .addConditionalEdges("analyzeIntent", routeAfterIntent)
+  .addEdge("queryBuilderNode", "searchProducts")
   .addEdge("searchProducts", "recommendationEngine")
   .addEdge("recommendationEngine", "__end__")
   .addEdge("guardrailNode", "__end__")

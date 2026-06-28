@@ -22,10 +22,12 @@ export async function searchProducts(query: string, budget: number | null) {
     if (response.content && response.content.length > 0) {
       const textResponse = response.content.find((c: any) => c.type === "text")?.text;
       if (textResponse) {
-        // Parse the text which is usually JSON from MCP tools
-        const parsed = JSON.parse(textResponse);
-        // Sometimes it returns { items: [...] }, sometimes just [...]
-        products = Array.isArray(parsed) ? parsed : (parsed.results || parsed.items || parsed.products || []);
+        try {
+          const parsed = JSON.parse(textResponse);
+          products = Array.isArray(parsed) ? parsed : (parsed.results || parsed.items || parsed.products || []);
+        } catch (e) {
+          console.log("Kapruka MCP returned non-JSON (likely no products found):", textResponse.substring(0, 50));
+        }
       }
     }
     console.log("Products Returned:", products.length);
