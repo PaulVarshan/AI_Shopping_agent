@@ -19,18 +19,18 @@ export async function analyzeIntent(state: typeof ShoppingState.State) {
       confidence: z.number().describe("Confidence score of the intent classification (0-1)."),
     }),
     language: z.enum(["english", "sinhala", "singlish"]).describe("The language of the user's message."),
-    contextAction: z.enum(["update", "replace", "clear", "none"]).nullable().describe("How to update the shopping context. 'update' if adding filters like budget/brand to current product. 'replace' if the user asks for a completely different product category. 'clear' if they cancel the search entirely. 'none' if it's a greeting or smalltalk."),
+    contextAction: z.enum(["update", "replace", "clear", "none"]).optional().describe("How to update the shopping context. 'update' if adding filters like budget/brand to current product. 'replace' if the user asks for a completely different product category. 'clear' if they cancel the search entirely. 'none' if it's a greeting or smalltalk."),
     shoppingContext: z.object({
-      category: z.string().nullable().describe("The main product category the user wants (e.g., chocolate, shirt, flowers)."),
-      budget: z.number().nullable().describe("The maximum budget in LKR."),
-      brand: z.string().nullable().describe("Specific brand requested (e.g., Ferrero)."),
-      occasion: z.string().nullable().describe("Occasion for the product (e.g., birthday, anniversary)."),
-    }).nullable().describe("The new or updated shopping parameters based on the conversation."),
+      category: z.string().optional().describe("The main product category the user wants (e.g., chocolate, shirt, flowers)."),
+      budget: z.number().nullable().optional().describe("The maximum budget in LKR."),
+      brand: z.string().optional().describe("Specific brand requested (e.g., Ferrero)."),
+      occasion: z.string().optional().describe("Occasion for the product (e.g., birthday, anniversary)."),
+    }).optional().describe("The new or updated shopping parameters based on the conversation."),
   });
 
   const structuredLlm = model.withStructuredOutput(intentSchema, {
     name: "analyze_intent",
-    strict: false,
+    method: "functionCalling",
   });
 
   const prompt = new SystemMessage(`You are an intent analyzer for an AI shopping assistant in Sri Lanka.

@@ -7,6 +7,7 @@ import { smalltalkNode } from "./nodes/smalltalkNode";
 import { farewellNode } from "./nodes/farewellNode";
 import { queryBuilderNode } from "./nodes/queryBuilderNode";
 import { searchProducts } from "./nodes/searchProducts";
+import { filterProductsNode } from "./nodes/filterProductsNode";
 import { recommendationEngine } from "./nodes/recommendationEngine";
 import { mockTrackOrder, mockDeliveryInfo } from "./nodes/placeholders";
 
@@ -49,6 +50,7 @@ const workflow = new StateGraph(ShoppingState)
   .addNode("farewellNode", farewellNode)
   .addNode("queryBuilderNode", queryBuilderNode)
   .addNode("searchProducts", searchProducts)
+  .addNode("filterProductsNode", filterProductsNode)
   .addNode("recommendationEngine", recommendationEngine)
   .addNode("mockTrackOrder", mockTrackOrder)
   .addNode("mockDeliveryInfo", mockDeliveryInfo)
@@ -57,7 +59,8 @@ const workflow = new StateGraph(ShoppingState)
   .addEdge("__start__", "analyzeIntent")
   .addConditionalEdges("analyzeIntent", routeAfterIntent)
   .addEdge("queryBuilderNode", "searchProducts")
-  .addEdge("searchProducts", "recommendationEngine")
+  .addEdge("searchProducts", "filterProductsNode")
+  .addEdge("filterProductsNode", "recommendationEngine")
   .addEdge("recommendationEngine", "__end__")
   .addEdge("guardrailNode", "__end__")
   .addEdge("greetingNode", "__end__")
