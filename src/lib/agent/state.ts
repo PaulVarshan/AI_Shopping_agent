@@ -1,6 +1,26 @@
 import { Annotation, messagesStateReducer } from "@langchain/langgraph";
 import { BaseMessage } from "@langchain/core/messages";
 
+export interface ShoppingContext {
+  category?: string;
+  budget?: number | null;
+  brand?: string;
+  occasion?: string;
+  
+  recipient?: string;
+  deliveryCity?: string;
+  color?: string;
+  quantity?: number;
+  keywords?: string;
+  [key: string]: any;
+}
+
+export interface ContextUpdate {
+  contextAction: 'update' | 'replace' | 'clear';
+  contextData?: ShoppingContext | null;
+}
+
+
 export const ShoppingState = Annotation.Root({
   messages: Annotation<BaseMessage[]>({
     reducer: messagesStateReducer,
@@ -18,12 +38,16 @@ export const ShoppingState = Annotation.Root({
     reducer: (x, y) => y ?? x,
     default: () => "english",
   }),
-  budget: Annotation<number | null>({
-    reducer: (x, y) => y ?? x,
-    default: () => null,
-  }),
-  searchQuery: Annotation<string | null>({
-    reducer: (x, y) => y ?? x,
+  shoppingContext: Annotation<ShoppingContext | null, ContextUpdate | null>({
+    reducer: (x, y) => {
+      if (!y) return x;
+      if (y.contextAction === 'clear') return null;
+      if (y.contextAction === 'replace') return y.contextData || null;
+      
+      // For 'update' action:
+      if (!x) return y.contextData || null;
+      return { ...x, ...(y.contextData || {}) };
+    },
     default: () => null,
   }),
   searchResults: Annotation<any[]>({

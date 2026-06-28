@@ -4,7 +4,7 @@ import { ShoppingState } from "../state";
 export async function greetingNode(state: typeof ShoppingState.State) {
   console.log("Greeting Node", state);
   const language = state.language;
-  const isFirstMessage = state.messages.filter(m => m.getType() === 'human').length <= 1;
+  const isFirstMessage = state.messages.filter(m => m._getType() === 'human').length <= 1;
   const currentHour = new Date().getHours();
   
   let timeGreeting = "";

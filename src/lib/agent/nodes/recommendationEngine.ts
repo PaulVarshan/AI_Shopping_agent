@@ -10,18 +10,19 @@ const model = new ChatOpenAI({
 export async function recommendationEngine(state: typeof ShoppingState.State) {
   console.log("Recommendation Node", state);
   const resultsStr = JSON.stringify(state.searchResults, null, 2);
-  const userMessage = state.messages[state.messages.length - 1].content;
+  const currentContextStr = state.shoppingContext ? JSON.stringify(state.shoppingContext, null, 2) : "None";
   
-  const prompt = `
-You are an expert shopping assistant for Kapruka (a Sri Lankan e-commerce site).
-The user is looking for products. Their request: "${userMessage}"
+  const prompt = new SystemMessage(`You are an expert shopping assistant for Kapruka (a Sri Lankan e-commerce site).
+The user is looking for products.
+
 Detected Language: ${state.language}
-Budget: ${state.budget ? state.budget + ' LKR' : 'Not specified'}
+Current Shopping Context:
+${currentContextStr}
 
 Here are the products found in our database that match their criteria:
 ${resultsStr}
 
-Your task is to provide a very brief 1-2 sentence conversational response acknowledging their request.
+Your task is to provide a very brief 1-2 sentence conversational response acknowledging their request and preferences.
 For example: "Here are some great chocolate options for you!" or "I found these top-rated gifts that match your budget."
 
 CRITICAL UI INSTRUCTION:
@@ -30,11 +31,11 @@ The frontend application will automatically display rich UI product cards below 
 Keep your text EXTREMELY brief.
 
 Important: Reply entirely in the user's detected language (${state.language}). 
-If the language is Singlish, use Singlish. If Sinhala, use Sinhala characters.
-`;
+If the language is Singlish, use Singlish. If Sinhala, use Sinhala characters.`);
 
   const response = await model.invoke([
-    new SystemMessage(prompt)
+    prompt,
+    ...state.messages
   ]);
 
   return { messages: [response] };

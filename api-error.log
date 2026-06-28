@@ -1,0 +1,16 @@
+Error: 400 Invalid schema for response_format 'analyze_intent': In context=('properties', 'shoppingContext'), 'required' is required to be supplied and to be an array including every key in properties. Missing 'category'.
+    at APIError.generate (D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\node_modules_openai_1hnja5u._.js:162:20)
+    at OpenAI.makeStatusError (D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\node_modules_openai_1hnja5u._.js:12898:167)
+    at OpenAI.makeRequest (D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\node_modules_openai_1hnja5u._.js:13094:30)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\node_modules_@langchain_openai_dist_1rrgpm8._.js:3063:66
+    at async pRetry (D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\node_modules_@langchain_core_dist_utils_055w-g5._.js:2315:28)
+    at async run (D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\node_modules_1m0_ay5._.js:573:29)
+Error: 400 Invalid schema for response_format 'analyze_intent': In context=('properties', 'shoppingContext'), 'required' is required to be supplied and to be an array including every key in properties. Missing 'category'.
+    at APIError.generate (D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\node_modules_openai_1hnja5u._.js:162:20)
+    at OpenAI.makeStatusError (D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\node_modules_openai_1hnja5u._.js:12898:167)
+    at OpenAI.makeRequest (D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\node_modules_openai_1hnja5u._.js:13094:30)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\node_modules_@langchain_openai_dist_1rrgpm8._.js:3063:66
+    at async pRetry (D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\node_modules_@langchain_core_dist_utils_055w-g5._.js:2315:28)
+    at async run (D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\node_modules_1m0_ay5._.js:573:29)
