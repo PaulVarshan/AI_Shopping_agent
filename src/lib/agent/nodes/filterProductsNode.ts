@@ -31,7 +31,7 @@ export async function filterProductsNode(state: typeof ShoppingState.State) {
 
   const structuredLlm = model.withStructuredOutput(filterSchema, {
     name: "filter_products",
-    strict: false,
+    method: "functionCalling",
   });
 
   const prompt = new SystemMessage(`You are a product moderation and relevance filter for a Sri Lankan e-commerce assistant.
