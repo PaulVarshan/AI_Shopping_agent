@@ -11,7 +11,7 @@ export interface ShoppingContext {
   deliveryCity?: string;
   color?: string;
   quantity?: number;
-  keywords?: string;
+  keywords?: string | string[];
   [key: string]: any;
 }
 

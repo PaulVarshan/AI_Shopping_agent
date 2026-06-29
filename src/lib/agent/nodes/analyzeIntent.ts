@@ -18,7 +18,7 @@ export async function analyzeIntent(state: typeof ShoppingState.State) {
       type: z.enum(["search_products", "track_order", "delivery_info", "general_chat", "greeting", "farewell", "smalltalk"]).describe("The specific intent type."),
       confidence: z.number().describe("Confidence score of the intent classification (0-1)."),
     }),
-    language: z.enum(["english", "sinhala", "singlish"]).describe("The language of the user's message."),
+    language: z.enum(["english", "sinhala", "singlish"]).optional().describe("The language of the user's message."),
     contextAction: z.enum(["update", "replace", "clear", "none"]).optional().describe("How to update the shopping context. 'update' if adding filters like budget/brand to current product. 'replace' if the user asks for a completely different product category. 'clear' if they cancel the search entirely. 'none' if it's a greeting or smalltalk."),
     shoppingContext: z.object({
       category: z.string().optional().describe("The main product category the user wants (e.g., chocolate, shirt, flowers)."),
@@ -69,7 +69,7 @@ If the user is just saying hello or greeting you, classify the intent as 'greeti
   return {
     isShoppingRelated: analysis.isShoppingRelated,
     intent: analysis.intent,
-    language: analysis.language,
+    language: analysis.language || "english",
     shoppingContext: {
       contextAction: finalAction,
       contextData: finalContextData

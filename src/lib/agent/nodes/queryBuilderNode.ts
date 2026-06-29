@@ -13,7 +13,7 @@ export async function queryBuilderNode(state: typeof ShoppingState.State) {
   const currentContextStr = state.shoppingContext ? JSON.stringify(state.shoppingContext) : "None";
 
   const querySchema = z.object({
-    query: z.string().describe("The optimal search keywords extracted from the user's message and context. E.g., 'Need flowers for my wife' -> 'flowers'."),
+    queries: z.array(z.string()).max(4).describe("An array of optimal search keywords. Break down complex concepts into a MAXIMUM of 4 specific items (e.g., ['formal shirt', 'trouser', 'tie']). Otherwise, provide a single-item array."),
   });
 
   const structuredLlm = model.withStructuredOutput(querySchema, {
@@ -25,19 +25,20 @@ Current Shopping Context:
 ${currentContextStr}
 
 Based on the conversation history and the current shopping context, generate the best possible keywords for a product search engine.
-The structured context is the primary source of truth (category, brand, etc.), while the message history fills in any nuances missing.
-Combine these to form a solid search query string.
+If the user asks for a broad or composite concept (like "outfit", "gift basket", "party supplies"), break it down into an array of specific, individual search queries.
+For example, "outfits for a business meeting" -> ["formal shirt", "trouser", "tie", "leather belt"].
+CRITICAL: DO NOT generate more than 4 queries total.
 Remove filler words. Focus on the core items.
 IMPORTANT: DO NOT include any price limits, budgets, or currency words in the query keywords.`);
 
   const analysis = await structuredLlm.invoke([prompt, ...state.messages]);
 
-  console.log("Built Query:", analysis.query);
+  console.log("Built Queries:", analysis.queries);
 
   return {
     shoppingContext: {
       contextAction: 'update',
-      contextData: { keywords: analysis.query }
+      contextData: { keywords: analysis.queries }
     }
   };
 }
