@@ -1,35 +1,20 @@
-import { HumanMessage, SystemMessage } from "@langchain/core/messages";
-import { ChatOpenAI } from "@langchain/openai";
-import { z } from "zod";
+import { app } from './src/lib/agent/graph.ts';
+import { HumanMessage, AIMessage } from '@langchain/core/messages';
 
-const model = new ChatOpenAI({
-  modelName: "gpt-4o-mini",
-  temperature: 0,
-});
+async function test() {
+  const m1 = new HumanMessage("outfits for a business meeting");
+  const s1 = await app.invoke({ messages: [m1] });
+  console.log("S1 context:", s1.shoppingContext);
 
-async function run() {
-  const lastMessage = "for under 4000rps chocolate";
-  
-  const intentSchema = z.object({
-    isShoppingRelated: z.boolean().describe("Whether the user's message is related to shopping, finding products, orders, or delivery."),
-    intent: z.object({
-      type: z.enum(["search_products", "track_order", "delivery_info", "general_chat", "greeting", "farewell", "smalltalk"]).describe("The specific intent type."),
-      confidence: z.number().describe("Confidence score of the intent classification (0-1)."),
-    }),
-    language: z.enum(["english", "sinhala", "singlish"]).describe("The language of the user's message."),
-    budget: z.number().nullable().describe("The extracted budget in LKR if mentioned. Null if not mentioned."),
-  });
+  const m2 = new AIMessage("Here are some outfits.");
+  const m3 = new HumanMessage("under 4000");
+  const s2 = await app.invoke({ messages: [m1, m2, m3] });
+  console.log("S2 context:", s2.shoppingContext);
 
-  const structuredLlm = model.withStructuredOutput(intentSchema, {
-    name: "analyze_intent",
-  });
-
-  const analysis = await structuredLlm.invoke([
-    new SystemMessage("You are an intent analyzer for an AI shopping assistant in Sri Lanka. Analyze the user's latest message. Be lenient with phrasing: even if the user speaks playfully, archaically, or indirectly (e.g. 'i have come inneed of chocolates', 'I crave sweets', 'looking for some gifts'), classify it as a product search and mark isShoppingRelated as true. If the user is just saying hello or greeting you, classify the intent as 'greeting'. If the user asks 'How are you?', 'What's up?', or similar small talk, classify it as 'smalltalk'. If the user says goodbye, thanks, or see you, classify it as 'farewell'. For greeting, smalltalk, and farewell intents, set isShoppingRelated to false."),
-    new HumanMessage(lastMessage)
-  ]);
-
-  console.log("Analysis:", JSON.stringify(analysis, null, 2));
+  const m4 = new AIMessage("Here are outfits under 4000.");
+  const m5 = new HumanMessage("When i say under 400 . meaning the budget is changing dont recommend for the old budget");
+  const s3 = await app.invoke({ messages: [m1, m2, m3, m4, m5] });
+  console.log("S3 context:", s3.shoppingContext);
+  console.log("S3 message:", s3.messages[s3.messages.length - 1].content);
 }
-
-run().catch(console.error);
+test();

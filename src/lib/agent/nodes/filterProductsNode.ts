@@ -20,13 +20,14 @@ export async function filterProductsNode(state: typeof ShoppingState.State) {
     index,
     title: p.title || p.name || "",
     price: p.price || "",
+    summary: (p.summary || p.description || "").substring(0, 150),
     category: p.category || "",
   }));
 
   const currentContextStr = state.shoppingContext ? JSON.stringify(state.shoppingContext, null, 2) : "None";
 
   const filterSchema = z.object({
-    validIndices: z.array(z.number()).describe("Array of indices (0-based) from the provided product list that are valid and match the user's intent. Exclude completely irrelevant products and adult items unless explicitly searched for.")
+    validIndices: z.array(z.number()).describe("Array of indices (0-based) from the provided product list that are valid and match the user's intent. Exclude completely irrelevant products, placeholders, and adult items unless explicitly searched for.")
   });
 
   const structuredLlm = model.withStructuredOutput(filterSchema, {
@@ -41,11 +42,12 @@ ${currentContextStr}
 And here is a list of products retrieved from the search API:
 ${JSON.stringify(simplifiedProducts, null, 2)}
 
-Your job is to return the indices of the products that are SAFE and RELEVANT to the user's context.
+Your job is to return the indices of the products that are SAFE, RELEVANT, and ACTUAL PHYSICAL PRODUCTS.
 Rules:
-1. Irrelevant Products: If a product completely misses the user's category/intent (e.g. they asked for chocolate, but a perfume showed up), exclude it.
-2. Adult Products: Filter out ANY adult products, intimate items, or inappropriately suggestive items UNLESS the user explicitly requested them in their context (e.g., if category/keywords mention adult items, lingerie, etc., then allow it).
-3. If a product is relevant and safe, include its index.
+1. Irrelevant Products: If a product completely misses the user's category/intent, exclude it.
+2. Adult Products: Filter out ANY adult/intimate products UNLESS explicitly requested.
+3. Placeholders & Brands: Filter out items that are NOT actual physical products you can buy (e.g., brand landing pages, category banners, promotional placeholders, or items with suspiciously low prices for what they claim to be, like "Tie Premium Clothing" for 140 LKR).
+4. If a product is relevant, safe, and a real physical item, include its index.
 
 Return a JSON object containing an array of 'validIndices'.`);
 

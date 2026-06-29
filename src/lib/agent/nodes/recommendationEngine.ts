@@ -12,6 +12,11 @@ export async function recommendationEngine(state: typeof ShoppingState.State) {
   const resultsStr = JSON.stringify(state.searchResults, null, 2);
   const currentContextStr = state.shoppingContext ? JSON.stringify(state.shoppingContext, null, 2) : "None";
   
+  let productInstruction = "The frontend application will automatically display rich UI product cards below your text message.";
+  if (state.searchResults.length === 0) {
+    productInstruction = "CRITICAL: NO PRODUCTS WERE FOUND matching the criteria. You MUST politely inform the user that you couldn't find any products (e.g. because the budget is too low or items are out of stock), and encourage them to adjust their filters.";
+  }
+
   const prompt = new SystemMessage(`You are an expert shopping assistant for Kapruka (a Sri Lankan e-commerce site).
 The user is looking for products.
 
@@ -27,7 +32,7 @@ For example: "Here are some great chocolate options for you!" or "I found these 
 
 CRITICAL UI INSTRUCTION:
 DO NOT list the products, do not explain them, and DO NOT include any images, markdown links, or prices in your text response. 
-The frontend application will automatically display rich UI product cards below your text message. 
+${productInstruction}
 Keep your text EXTREMELY brief.
 
 Important: Reply entirely in the user's detected language (${state.language}). 

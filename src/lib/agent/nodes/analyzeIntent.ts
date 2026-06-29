@@ -33,17 +33,19 @@ export async function analyzeIntent(state: typeof ShoppingState.State) {
     method: "functionCalling",
   });
 
-  const prompt = new SystemMessage(`You are an intent analyzer for an AI shopping assistant in Sri Lanka.
-Analyze the user's request in the context of the entire conversation.
+  const prompt = new SystemMessage(`You are the intent analyzer and context manager for a Sri Lankan e-commerce assistant.
+Analyze the user's message history to understand their current shopping intent.
 
-Current Shopping Context:
-${currentContextStr}
+CRITICAL INSTRUCTION: Pay close attention to the chronologial order of the messages. The USER'S LATEST MESSAGE (the last one in the history) ALWAYS overrides any previous budgets, filters, or categories.
+If the latest message changes the budget (e.g., from 4000 to 400), you MUST output the NEW budget (400), not the old one.
 
-Determine if the user is changing the subject to a completely new product category (use 'replace' and provide the new category), just adding a filter like a budget or brand to the current product (use 'update' and provide the new filters), or canceling/forgetting the search (use 'clear').
+Based on the message history, extract the current shopping context (category, budget, keywords).
+If the user provides a budget (e.g., 'under 5000', 'max 2000'), extract it as a number in LKR. Determine if the user is changing the subject to a completely new product category (use 'replace' and provide the new category), just adding a filter like a budget or brand to the current product (use 'update' and provide the new filters), or canceling/forgetting the search (use 'clear').
 Be lenient with phrasing: even if the user speaks playfully, archaically, or indirectly, classify it as a product search and mark isShoppingRelated as true.
 If the user is just saying hello or greeting you, classify the intent as 'greeting'. If the user asks 'How are you?', 'What's up?', or similar small talk, classify it as 'smalltalk'. If the user says goodbye, thanks, or see you, classify it as 'farewell'. For greeting, smalltalk, and farewell intents, set isShoppingRelated to false.`);
 
   const analysis = await structuredLlm.invoke([prompt, ...state.messages]);
+  require('fs').writeFileSync('llm_intent.json', JSON.stringify(analysis, null, 2));
 
   let finalAction = analysis.contextAction;
   const newContextData = analysis.shoppingContext || {};

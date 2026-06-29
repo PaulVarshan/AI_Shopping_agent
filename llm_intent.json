@@ -1,0 +1,13 @@
+{
+  "isShoppingRelated": true,
+  "intent": {
+    "type": "search_products",
+    "confidence": 0.9
+  },
+  "language": "english",
+  "contextAction": "update",
+  "shoppingContext": {
+    "category": "business outfits",
+    "budget": 400
+  }
+}
