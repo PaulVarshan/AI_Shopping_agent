@@ -19,7 +19,7 @@ export async function analyzeIntent(state: typeof ShoppingState.State) {
       confidence: z.number().describe("Confidence score of the intent classification (0-1)."),
     }),
     language: z.enum(["english", "sinhala", "singlish"]).optional().describe("The language of the user's message."),
-    contextAction: z.enum(["update", "replace", "clear", "none"]).optional().describe("How to update the shopping context. 'update' if adding filters like budget/brand to current product. 'replace' if the user asks for a completely different product category. 'clear' if they cancel the search entirely. 'none' if it's a greeting or smalltalk."),
+    contextAction: z.enum(["update", "replace", "clear", "none"]).optional().describe("How to update the shopping context. 'update' if adding filters like budget/brand to current product. 'replace' if the user asks for a completely different product category or restarts their search. 'clear' if they cancel the search entirely. 'none' if it's a greeting or smalltalk."),
     shoppingContext: z.object({
       category: z.string().optional().describe("The main product category the user wants (e.g., chocolate, shirt, flowers)."),
       budget: z.number().nullable().optional().describe("The maximum budget in LKR."),
@@ -62,8 +62,7 @@ If the user is just saying hello or greeting you, classify the intent as 'greeti
   let finalContextData = { ...newContextData };
   if (finalAction === 'replace') {
     // Preserve global preferences across category replacements unless explicitly overridden
-    if (finalContextData.budget === undefined) finalContextData.budget = oldContext.budget;
-    if (finalContextData.occasion === undefined) finalContextData.occasion = oldContext.occasion;
+    // Note: We DO NOT preserve budget or occasion here because they are usually product-specific.
     if (finalContextData.recipient === undefined) finalContextData.recipient = oldContext.recipient;
     if (finalContextData.deliveryCity === undefined) finalContextData.deliveryCity = oldContext.deliveryCity;
   }

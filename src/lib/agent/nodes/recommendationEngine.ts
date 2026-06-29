@@ -15,6 +15,8 @@ export async function recommendationEngine(state: typeof ShoppingState.State) {
   let productInstruction = "The frontend application will automatically display rich UI product cards below your text message.";
   if (state.searchResults.length === 0) {
     productInstruction = "CRITICAL: NO PRODUCTS WERE FOUND matching the criteria. You MUST politely inform the user that you couldn't find any products (e.g. because the budget is too low or items are out of stock), and encourage them to adjust their filters.";
+  } else if (state.shoppingContext?.keywords && Array.isArray(state.shoppingContext.keywords) && state.shoppingContext.keywords.length > 1) {
+    productInstruction += `\n\nCRITICAL CONVERSATIONAL INSTRUCTION:\nThe user asked for a broad concept. We broke the search down into these specific items: ${state.shoppingContext.keywords.join(', ')}. YOU MUST explicitly mention these item categories in your conversational response (e.g., "Ah, for a business meeting you'll need some formal shirts, trousers, and belts. I found these options for you:"). Do NOT list individual product titles or prices, just the broad categories.`;
   }
 
   const prompt = new SystemMessage(`You are an expert shopping assistant for Kapruka (a Sri Lankan e-commerce site).

@@ -31,9 +31,26 @@ export async function POST(request: Request) {
     // The final state's messages array will end with the AI's response
     const finalMessage = state.messages[state.messages.length - 1];
 
+    const products = state.searchResults || [];
+    
+    // Group products by keyword
+    const productGroups: { title: string; products: any[] }[] = [];
+    const groupedMap = new Map();
+    
+    products.forEach((p: any) => {
+      const kw = p._searchKeyword || 'Products';
+      if (!groupedMap.has(kw)) groupedMap.set(kw, []);
+      groupedMap.get(kw).push(p);
+    });
+    
+    groupedMap.forEach((prods, kw) => {
+      productGroups.push({ title: kw, products: prods });
+    });
+
     return NextResponse.json({
       message: finalMessage.content,
-      products: state.searchResults || []
+      products: products,
+      productGroups: productGroups
     });
   } catch (error) {
     console.error('Error in chat API:', error);

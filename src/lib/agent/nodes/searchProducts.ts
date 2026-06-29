@@ -21,7 +21,10 @@ export async function searchProducts(state: typeof ShoppingState.State) {
   const budget = state.shoppingContext?.budget || null;
 
   // Execute searches in parallel
-  const searchPromises = queries.map(q => kaprukaSearchProducts(q, budget));
+  const searchPromises = queries.map(async (q) => {
+    const results = await kaprukaSearchProducts(q, budget);
+    return results.map((item: any) => ({ ...item, _searchKeyword: q }));
+  });
   const resultsArrays = await Promise.all(searchPromises);
   
   // Flatten and deduplicate by ID

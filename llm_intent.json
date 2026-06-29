@@ -7,7 +7,6 @@
   "language": "english",
   "contextAction": "update",
   "shoppingContext": {
-    "category": "business outfits",
-    "budget": 400
+    "category": "ties"
   }
 }
