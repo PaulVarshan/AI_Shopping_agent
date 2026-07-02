@@ -1,7 +1,14 @@
 fetch("http://localhost:3000/api/chat", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ message: "chocolate" })
+  body: JSON.stringify({ 
+    message: "laptop",
+    messages: [
+      { role: "user", content: "I want a laptop" },
+      { role: "assistant", content: "What is your budget?" },
+      { role: "user", content: "15000" }
+    ]
+  })
 }).then(async r => {
   console.log("Status:", r.status);
   const data = await r.json();

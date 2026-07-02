@@ -5,8 +5,9 @@
     "confidence": 0.9
   },
   "language": "english",
-  "contextAction": "replace",
+  "contextAction": "update",
   "shoppingContext": {
-    "category": "clothes"
+    "category": "gift",
+    "budget": 3000
   }
 }

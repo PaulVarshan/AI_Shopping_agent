@@ -25,7 +25,7 @@ export async function analyzeIntent(state: typeof ShoppingState.State) {
       budget: z.number().nullable().optional().describe("The maximum budget in LKR."),
       brand: z.string().optional().describe("Specific brand requested (e.g., Ferrero)."),
       occasion: z.string().optional().describe("Occasion for the product (e.g., birthday, anniversary)."),
-    }).optional().describe("The new or updated shopping parameters based on the conversation."),
+    }).catchall(z.any()).optional().describe("The new or updated shopping parameters based on the conversation. Feel free to invent and extract any other relevant fields (like gender, usage, size, color) that the user provides."),
   });
 
   const structuredLlm = model.withStructuredOutput(intentSchema, {
@@ -39,8 +39,9 @@ Analyze the user's message history to understand their current shopping intent.
 CRITICAL INSTRUCTION: Pay close attention to the chronologial order of the messages. The USER'S LATEST MESSAGE (the last one in the history) ALWAYS overrides any previous budgets, filters, or categories.
 If the latest message changes the budget (e.g., from 4000 to 400), you MUST output the NEW budget (400), not the old one.
 
-Based on the message history, extract the current shopping context (category, budget, keywords).
-If the user provides a budget (e.g., 'under 5000', 'max 2000'), extract it as a number in LKR. Determine if the user is changing the subject to a completely new product category (use 'replace' and provide the new category), just adding a filter like a budget or brand to the current product (use 'update' and provide the new filters), or canceling/forgetting the search (use 'clear').
+Based on the message history, aggressively extract all relevant product specifications into the shoppingContext.
+Do not limit yourself to category and budget. If the user mentions gender, usage, material, recipient, or ANY other detail, invent a field name (like 'usage': 'office', 'gender': 'male') and add it to the shoppingContext.
+If the user provides a budget (e.g., 'under 5000', 'max 2000'), extract it as a number in LKR. Determine if the user is changing the subject to a completely new product category (use 'replace' and provide the new category), just adding a filter to the current product (use 'update' and provide the new filters), or canceling/forgetting the search (use 'clear').
 Be lenient with phrasing: even if the user speaks playfully, archaically, or indirectly, classify it as a product search and mark isShoppingRelated as true.
 If the user is just saying hello or greeting you, classify the intent as 'greeting'. If the user asks 'How are you?', 'What's up?', or similar small talk, classify it as 'smalltalk'. If the user says goodbye, thanks, or see you, classify it as 'farewell'. For greeting, smalltalk, and farewell intents, set isShoppingRelated to false.`);
 

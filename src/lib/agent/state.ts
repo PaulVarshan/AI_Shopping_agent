@@ -54,4 +54,20 @@ export const ShoppingState = Annotation.Root({
     reducer: (x, y) => y ?? x,
     default: () => [],
   }),
+  pendingClarification: Annotation<{
+    active: boolean;
+    confidence: number;
+    missingFields: string[];
+    questions: { key: string; question: string }[];
+  } | null>({
+    reducer: (x, y) => y === undefined ? x : y,
+    default: () => null,
+  }),
+  shoppingPlan: Annotation<{
+    categories: string[];
+    reasoning: string;
+  } | null>({
+    reducer: (x, y) => y === undefined ? x : y,
+    default: () => null,
+  }),
 });

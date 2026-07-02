@@ -1,0 +1,36 @@
+2026-07-02T17:03:46.469Z\nError: Failed to parse. Text: "{
+  "understandGoal": "User needs clothes for a party.",
+  "needClarification": true,
+  "confidence": 0.8,
+  "missingFields": [
+    "gender",
+    "type of clothing"
+  ],
+  "questionsToAsk": [
+    {
+      "key": "gender",
+      "question": "Could you please let me know if you're looking for men's or women's clothing?"
+    },
+    {
+      "key": "type of clothing",
+      "question": "What type of clothing are you interested in? For example, are you looking for a dress, suit, or something more casual?"
+    }
+  ],
+  "messageToUser": "To help you find the perfect outfit for the party, could you please let me know if you're looking for men's or women's clothing? Also, what type of clothing are you interested in?",
+  "shoppingPlan": null
+}". Error: [{"expected":"object","code":"invalid_type","path":["shoppingPlan"],"message":"Invalid input: expected object, received null"}]
+
+Troubleshooting URL: https://docs.langchain.com/oss/javascript/langchain/errors/OUTPUT_PARSING_FAILURE/
+
+    at JsonOutputKeyToolsParser._validateResult (D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\node_modules_@langchain_core_dist_164cs-9._.js:6844:20)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async JsonOutputKeyToolsParser._callWithConfig (D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\node_modules_@langchain_core_dist_runnables_1bfofd6._.js:918:22)
+    at async RunnableSequence.invoke (D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\node_modules_@langchain_core_dist_runnables_1bfofd6._.js:1748:27)
+    at async RunnableCallable.shoppingPlannerNode [as func] (D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\[root-of-the-server]__1v4ma8u._.js:453:18)
+    at async RunnableCallable.invoke (D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\node_modules_@langchain_langgraph_dist_11azbg_._.js:4324:28)
+    at async RunnableSequence.invoke (D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\node_modules_@langchain_core_dist_runnables_1bfofd6._.js:1744:76)
+    at async _runWithRetry (D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\node_modules_@langchain_langgraph_dist_11azbg_._.js:8329:27)
+    at async PregelRunner._executeTasksWithRetry (D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\node_modules_@langchain_langgraph_dist_11azbg_._.js:8537:33)
+    at async PregelRunner.tick (D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\node_modules_@langchain_langgraph_dist_11azbg_._.js:8452:55)
+    at async CompiledStateGraph._runLoop (D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\node_modules_@langchain_langgraph_dist_11azbg_._.js:10144:17)
+    at async createAndRunLoop (D:\Ai_ journey\AI_Shopping_agent\.next\dev\server\chunks\node_modules_@langchain_langgraph_dist_11azbg_._.js:10029:17)\n\n

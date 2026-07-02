@@ -52,8 +52,9 @@ export async function POST(request: Request) {
       products: products,
       productGroups: productGroups
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error in chat API:', error);
+    require('fs').appendFileSync('api_error.log', new Date().toISOString() + '\\n' + error.stack + '\\n\\n');
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

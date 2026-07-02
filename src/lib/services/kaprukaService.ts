@@ -19,7 +19,7 @@ export async function searchProducts(query: string, budget: number | null) {
     const response = await callMCPTool("kapruka_search_products", args);
     
     let products = [];
-    if (response.content && response.content.length > 0) {
+    if (Array.isArray(response.content) && response.content.length > 0) {
       const textResponse = response.content.find((c: any) => c.type === "text")?.text;
       if (textResponse) {
         try {
