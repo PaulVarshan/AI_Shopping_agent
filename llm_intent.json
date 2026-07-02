@@ -5,8 +5,8 @@
     "confidence": 0.9
   },
   "language": "english",
-  "contextAction": "update",
+  "contextAction": "replace",
   "shoppingContext": {
-    "category": "ties"
+    "category": "clothes"
   }
 }
