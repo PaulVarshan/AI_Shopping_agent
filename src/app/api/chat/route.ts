@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { app } from '../../../lib/agent/graph';
 import { HumanMessage, AIMessage } from '@langchain/core/messages';
 
+export const maxDuration = 60; // Allow Vercel to run this function for up to 60 seconds
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
