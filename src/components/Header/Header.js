@@ -8,6 +8,8 @@ import { useCart } from '../../context/CartContext';
 import { useHistory } from '../../context/HistoryContext';
 import { createClient } from '../../lib/supabase/client';
 
+import logoImg from '../../app/icon.png';
+
 const Header = () => {
   const { setIsModalOpen, favorites } = useFavorites();
   const { cart, setIsSidebarOpen: setIsCartOpen } = useCart();
@@ -48,7 +50,8 @@ const Header = () => {
   return (
     <header className={styles.header}>
       <div className={styles.logo}>
-        SereneShop
+        <Image src={logoImg} alt="Kapruka AI Logo" width={36} height={36} style={{ objectFit: 'contain' }} />
+        Kapruka AI
       </div>
       
       <nav className={styles.nav}>
