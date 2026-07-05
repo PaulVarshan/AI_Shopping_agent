@@ -50,7 +50,7 @@ Be lenient with phrasing: even if the user speaks playfully, archaically, or ind
 If the user is just saying hello or greeting you, classify the intent as 'greeting'. If the user asks 'How are you?', 'What's up?', or similar small talk, classify it as 'smalltalk'. If the user says goodbye, thanks, or see you, classify it as 'farewell'. For greeting, smalltalk, and farewell intents, set isShoppingRelated to false.`);
 
   const analysis = await structuredLlm.invoke([prompt, ...state.messages]);
-  require('fs').writeFileSync('llm_intent.json', JSON.stringify(analysis, null, 2));
+  // require('fs').writeFileSync('llm_intent.json', JSON.stringify(analysis, null, 2));
 
   let finalAction = analysis.contextAction;
   const newContextData = analysis.shoppingContext || {};

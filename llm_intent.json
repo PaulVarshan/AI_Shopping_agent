@@ -1,12 +1,9 @@
 {
-  "isShoppingRelated": true,
+  "isShoppingRelated": false,
   "intent": {
-    "type": "search_products",
-    "confidence": 0.9
+    "type": "greeting",
+    "confidence": 1
   },
-  "language": "english",
-  "contextAction": "update",
-  "shoppingContext": {
-    "category": "formal shirts"
-  }
+  "contextAction": "none",
+  "shoppingContext": {}
 }
