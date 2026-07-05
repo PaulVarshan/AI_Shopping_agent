@@ -2,39 +2,28 @@ import { ShoppingState } from "../state";
 import { searchProducts as kaprukaSearchProducts } from "../../services/kaprukaService";
 
 export async function searchProducts(state: typeof ShoppingState.State) {
-  console.log("Search Node", state);
+  console.log("Search Executor Node");
   
-  const keywords = state.shoppingContext?.keywords;
-  let queries: string[] = [];
-  
-  if (Array.isArray(keywords) && keywords.length > 0) {
-    queries = keywords.slice(0, 4); // Max 4 queries to prevent rate limits
-  } else if (typeof keywords === 'string' && keywords.trim() !== '') {
-    queries = [keywords];
-  } else {
-    queries = [
-      state.shoppingContext?.category 
-      || state.messages[state.messages.length - 1].content.toString().toLowerCase()
-    ];
-  }
+  const richQueries = state.shoppingContext?.richQueries || [];
+  const maxCalls = state.searchBudget?.maxMcpCalls || 12;
 
-  const budget = state.shoppingContext?.budget || null;
+  const queriesToRun = richQueries.slice(0, maxCalls);
+  const budget = state.searchPlan?.constraints?.budget || null;
 
   // Execute searches in parallel
-  const searchPromises = queries.map(async (q) => {
-    const results = await kaprukaSearchProducts(q, budget);
-    return results.map((item: any) => ({ ...item, _searchKeyword: q }));
+  const searchPromises = queriesToRun.map(async (qObj: any) => {
+    const results = await kaprukaSearchProducts(qObj.query, budget);
+    return results.map((item: any) => ({ 
+      ...item, 
+      _searchEvidence: qObj 
+    }));
   });
-  const resultsArrays = await Promise.all(searchPromises);
   
-  // Flatten and deduplicate by ID
+  const resultsArrays = await Promise.all(searchPromises);
   const allResults = resultsArrays.flat();
-  const uniqueResultsMap = new Map();
-  allResults.forEach(item => {
-    if (item && item.id) {
-      uniqueResultsMap.set(item.id, item);
-    }
-  });
 
-  return { searchResults: Array.from(uniqueResultsMap.values()) };
+  // We are the Executor. We do NOT filter here. We pass raw results to Fast Filtering.
+  return { 
+    searchResults: allResults 
+  };
 }

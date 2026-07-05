@@ -23,6 +23,7 @@ export async function analyzeIntent(state: typeof ShoppingState.State) {
     shoppingContext: z.object({
       category: z.string().optional().describe("The main product category the user wants (e.g., chocolate, shirt, flowers)."),
       budget: z.number().nullable().optional().describe("The maximum budget in LKR."),
+      minPrice: z.number().nullable().optional().describe("The minimum price in LKR (e.g. 'greater than X', 'at least X')."),
       brand: z.string().optional().describe("Specific brand requested (e.g., Ferrero)."),
       occasion: z.string().optional().describe("Occasion for the product (e.g., birthday, anniversary)."),
     }).catchall(z.any()).optional().describe("The new or updated shopping parameters based on the conversation. Feel free to invent and extract any other relevant fields (like gender, usage, size, color) that the user provides."),
@@ -41,7 +42,7 @@ If the latest message changes the budget (e.g., from 4000 to 400), you MUST outp
 
 Based on the message history, aggressively extract all relevant product specifications into the shoppingContext.
 Do not limit yourself to category and budget. If the user mentions gender, usage, material, recipient, or ANY other detail, invent a field name (like 'usage': 'office', 'gender': 'male') and add it to the shoppingContext.
-If the user provides a budget (e.g., 'under 5000', 'max 2000'), extract it as a number in LKR. Determine if the user is changing the subject to a completely new product category (use 'replace' and provide the new category), just adding a filter to the current product (use 'update' and provide the new filters), or canceling/forgetting the search (use 'clear').
+If the user provides a maximum budget (e.g., 'under 5000', 'max 2000'), extract it as 'budget' in LKR. If they provide a minimum price (e.g., 'above 1000', 'at least 5000'), extract it as 'minPrice'. Determine if the user is changing the subject to a completely new product category (use 'replace' and provide the new category), just adding a filter to the current product (use 'update' and provide the new filters), or canceling/forgetting the search (use 'clear').
 Be lenient with phrasing: even if the user speaks playfully, archaically, or indirectly, classify it as a product search and mark isShoppingRelated as true.
 If the user is just saying hello or greeting you, classify the intent as 'greeting'. If the user asks 'How are you?', 'What's up?', or similar small talk, classify it as 'smalltalk'. If the user says goodbye, thanks, or see you, classify it as 'farewell'. For greeting, smalltalk, and farewell intents, set isShoppingRelated to false.`);
 

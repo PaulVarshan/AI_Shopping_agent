@@ -15,8 +15,28 @@ export async function filterProductsNode(state: typeof ShoppingState.State) {
     return { searchResults: [] };
   }
 
+  let validProducts = state.searchResults;
+
+  // Manual pre-filtering based on exact budget constraints
+  if (state.shoppingContext?.budget || state.shoppingContext?.minPrice) {
+    validProducts = validProducts.filter(p => {
+      // kapruka price format might be "Rs. 1,500" or a number
+      let priceVal = typeof p.price === 'number' ? p.price : parseFloat((p.price || "0").toString().replace(/[^\\d.]/g, ''));
+      if (isNaN(priceVal) || priceVal === 0) return true; // keep if price unknown
+      
+      let keep = true;
+      if (state.shoppingContext?.budget && priceVal > state.shoppingContext.budget) keep = false;
+      if (state.shoppingContext?.minPrice && priceVal < state.shoppingContext.minPrice) keep = false;
+      return keep;
+    });
+  }
+
+  if (validProducts.length === 0) {
+    return { searchResults: [] };
+  }
+
   // Create a simplified representation of the products to save tokens
-  const simplifiedProducts = state.searchResults.map((p, index) => ({
+  const simplifiedProducts = validProducts.map((p, index) => ({
     index,
     title: p.title || p.name || "",
     price: p.price || "",
@@ -55,7 +75,7 @@ Return a JSON object containing an array of 'validIndices'.`);
     const analysis = await structuredLlm.invoke([prompt]);
     
     if (analysis && Array.isArray(analysis.validIndices)) {
-      const filteredProducts = state.searchResults.filter((_, idx) => analysis.validIndices.includes(idx));
+      const filteredProducts = validProducts.filter((_, idx) => analysis.validIndices.includes(idx));
       console.log(`Filtered ${state.searchResults.length} down to ${filteredProducts.length}`);
       return { searchResults: filteredProducts };
     }
@@ -63,6 +83,6 @@ Return a JSON object containing an array of 'validIndices'.`);
     console.error("Filter node error, skipping filter:", error);
   }
 
-  // If the LLM fails or doesn't return the expected format, safely return the original results
-  return { searchResults: state.searchResults };
+  // If the LLM fails or doesn't return the expected format, safely return the pre-filtered results
+  return { searchResults: validProducts };
 }
