@@ -23,6 +23,7 @@ interface Message {
 const ChatWindow: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [progressMessage, setProgressMessage] = useState("Thinking...");
   const { 
     cart, setCart, 
     cartVersion, setCartVersion, 
@@ -77,6 +78,7 @@ const ChatWindow: React.FC = () => {
     };
     
     setMessages(prev => [...prev, newUserMessage]);
+    setProgressMessage("Thinking...");
     setIsLoading(true);
 
     try {
@@ -103,34 +105,67 @@ const ChatWindow: React.FC = () => {
       if (!response.ok) {
         throw new Error('Failed to fetch response');
       }
-
-      const data = await response.json();
-      console.log("RECEIVED API DATA:", data);
-
-      const newBotMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        text: data.message,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        isUser: false,
-        products: data.products || [],
-        productGroups: data.productGroups || [],
-      };
-
-      setMessages(prev => [...prev, newBotMessage]);
-
-      // Safely update states
-      if (data.cartVersion !== undefined && data.cartVersion >= cartVersion) {
-        setCart(data.cart || { items: [], subtotal: 0 });
-        setCartVersion(data.cartVersion);
+      if (!response.body) {
+        throw new Error('ReadableStream not supported');
       }
-      
-      if (data.shoppingSession) setShoppingSession(data.shoppingSession);
-      if (data.productContext) setProductContext(data.productContext);
-      if (data.customerProfile) setCustomerProfile(data.customerProfile);
-      
-      if (data.conversationId && data.conversationId !== currentConversationId) {
-        setCurrentConversationId(data.conversationId);
-        fetchConversations();
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let done = false;
+      let buffer = "";
+
+      while (!done) {
+        const { value, done: readerDone } = await reader.read();
+        done = readerDone;
+        if (value) {
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || "";
+          
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              try {
+                const data = JSON.parse(line.slice(6));
+                
+                if (data.type === 'progress') {
+                  setProgressMessage(data.message);
+                } else if (data.type === 'result') {
+                  console.log("RECEIVED API DATA:", data);
+
+                  const newBotMessage: Message = {
+                    id: (Date.now() + 1).toString(),
+                    text: data.message,
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    isUser: false,
+                    products: data.products || [],
+                    productGroups: data.productGroups || [],
+                  };
+
+                  setMessages(prev => [...prev, newBotMessage]);
+
+                  // Safely update states
+                  if (data.cartVersion !== undefined && data.cartVersion >= cartVersion) {
+                    setCart(data.cart || { items: [], subtotal: 0 });
+                    setCartVersion(data.cartVersion);
+                  }
+                  
+                  if (data.shoppingSession) setShoppingSession(data.shoppingSession);
+                  if (data.productContext) setProductContext(data.productContext);
+                  if (data.customerProfile) setCustomerProfile(data.customerProfile);
+                  
+                  if (data.conversationId && data.conversationId !== currentConversationId) {
+                    setCurrentConversationId(data.conversationId);
+                    fetchConversations();
+                  }
+                } else if (data.type === 'error') {
+                  throw new Error(data.message);
+                }
+              } catch (e) {
+                // Ignore parse errors for incomplete chunks in case splitting was imperfect
+              }
+            }
+          }
+        }
       }
       
     } catch (error) {
@@ -225,7 +260,7 @@ const ChatWindow: React.FC = () => {
         
         {isLoading && (
           <MessageBubble 
-            text="Typing..."
+            text={progressMessage}
             time=""
             isUser={false}
           />
