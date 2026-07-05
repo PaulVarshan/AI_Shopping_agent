@@ -5,10 +5,11 @@ interface ProductCardProps {
   product: any;
   isActive?: boolean;
   onClick?: () => void;
+  onAddToCart?: (product: any) => void;
   style?: React.CSSProperties;
 }
 
-const ProductCard: React.FC<ProductCardProps> = ({ product, isActive = true, onClick, style }) => {
+const ProductCard: React.FC<ProductCardProps> = ({ product, isActive = true, onClick, onAddToCart, style }) => {
   return (
     <div 
       className={`${styles.card} ${isActive ? styles.active : ''}`}
@@ -29,6 +30,18 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, isActive = true, onC
           <span className={styles.price}>
             {product.price?.amount ? `RS.${product.price.amount}` : "N/A"}
           </span>
+        </div>
+        
+        <div className={styles.actions}>
+          <button 
+            className={styles.addToCartBtn} 
+            onClick={(e) => {
+              e.stopPropagation(); // prevent card click
+              if (onAddToCart) onAddToCart(product);
+            }}
+          >
+            Add to Cart
+          </button>
         </div>
       </div>
     </div>

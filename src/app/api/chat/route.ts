@@ -5,7 +5,7 @@ import { HumanMessage, AIMessage } from '@langchain/core/messages';
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { message, messages } = body;
+    const { message, messages, cart, cartVersion, shoppingSession, productContext, customerProfile } = body;
 
     let inputMessages = [];
     if (messages && Array.isArray(messages)) {
@@ -23,13 +23,30 @@ export async function POST(request: Request) {
       );
     }
 
-    // Invoke the LangGraph app with the user's message history
-    const state = await app.invoke({
-      messages: inputMessages,
-    });
+    // Prepare initial state
+    const initialState: any = { messages: inputMessages };
+    if (cart) initialState.cart = cart;
+    if (cartVersion !== undefined) initialState.cartVersion = cartVersion;
+    if (shoppingSession) initialState.shoppingSession = shoppingSession;
+    if (productContext) initialState.productContext = productContext;
+    if (customerProfile) initialState.customerProfile = customerProfile;
+    
+    // Clear out volatile planner state for the new turn
+    initialState.plannerActions = [];
+    initialState.actionSummaries = [];
+    initialState.finalResponse = null;
 
-    // The final state's messages array will end with the AI's response
-    const finalMessage = state.messages[state.messages.length - 1];
+    // Invoke the LangGraph app
+    const state = await app.invoke(initialState);
+
+    // Get the final generated response text
+    let responseText = "";
+    if (state.finalResponse && state.finalResponse.text) {
+      responseText = state.finalResponse.text;
+    } else {
+      const finalMessage = state.messages[state.messages.length - 1];
+      responseText = finalMessage ? (typeof finalMessage.content === 'string' ? finalMessage.content : JSON.stringify(finalMessage.content)) : "";
+    }
 
     const products = state.searchResults || [];
     
@@ -56,9 +73,15 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json({
-      message: finalMessage.content,
+      message: responseText,
+      quickReplies: state.finalResponse?.quickReplies || [],
       products: products,
-      productGroups: productGroups
+      productGroups: productGroups,
+      cart: state.cart,
+      cartVersion: state.cartVersion,
+      shoppingSession: state.shoppingSession,
+      productContext: state.productContext,
+      customerProfile: state.customerProfile
     });
   } catch (error: any) {
     console.error('Error in chat API:', error);

@@ -15,7 +15,7 @@ export async function analyzeIntent(state: typeof ShoppingState.State) {
   const intentSchema = z.object({
     isShoppingRelated: z.boolean().describe("Whether the user's message is related to shopping, finding products, orders, or delivery."),
     intent: z.object({
-      type: z.enum(["search_products", "track_order", "delivery_info", "general_chat", "greeting", "farewell", "smalltalk"]).describe("The specific intent type."),
+      type: z.enum(["search_products", "cart_management", "checkout", "track_order", "delivery_info", "general_chat", "greeting", "farewell", "smalltalk"]).describe("The specific intent type."),
       confidence: z.number().describe("Confidence score of the intent classification (0-1)."),
     }),
     language: z.enum(["english", "sinhala", "singlish"]).optional().describe("The language of the user's message."),
@@ -26,6 +26,9 @@ export async function analyzeIntent(state: typeof ShoppingState.State) {
       minPrice: z.number().nullable().optional().describe("The minimum price in LKR (e.g. 'greater than X', 'at least X')."),
       brand: z.string().optional().describe("Specific brand requested (e.g., Ferrero)."),
       occasion: z.string().optional().describe("Occasion for the product (e.g., birthday, anniversary)."),
+      province: z.string().optional().describe("Delivery province if mentioned."),
+      city: z.string().optional().describe("Delivery city if mentioned."),
+      address: z.string().optional().describe("Exact delivery address if mentioned."),
     }).catchall(z.any()).optional().describe("The new or updated shopping parameters based on the conversation. Feel free to invent and extract any other relevant fields (like gender, usage, size, color) that the user provides."),
   });
 

@@ -1,13 +1,14 @@
 {
   "isShoppingRelated": true,
   "intent": {
-    "type": "search_products",
+    "type": "cart_management",
     "confidence": 0.9
   },
   "language": "english",
-  "contextAction": "update",
+  "contextAction": "none",
   "shoppingContext": {
     "category": "chocolate",
-    "brand": "Chitchat"
+    "brand": "Kitkat",
+    "product": "4 Bars Chocolate 41g UK"
   }
 }

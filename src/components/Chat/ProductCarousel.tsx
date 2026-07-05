@@ -5,9 +5,10 @@ import ProductCard from './ProductCard';
 
 interface ProductCarouselProps {
   products: any[];
+  onAddToCart?: (product: any) => void;
 }
 
-const ProductCarousel: React.FC<ProductCarouselProps> = ({ products }) => {
+const ProductCarousel: React.FC<ProductCarouselProps> = ({ products, onAddToCart }) => {
   const [activeIndex, setActiveIndex] = useState(0);
 
   if (!products || products.length === 0) return null;
@@ -53,6 +54,7 @@ const ProductCarousel: React.FC<ProductCarouselProps> = ({ products }) => {
             product={product}
             isActive={offset === 0}
             onClick={handleClick}
+            onAddToCart={onAddToCart}
             style={style}
           />
         );

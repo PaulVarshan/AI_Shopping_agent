@@ -48,10 +48,10 @@ And here is a list of products retrieved from the search API:
 ${JSON.stringify(simplifiedProducts, null, 2)}
 
 Your job is to score EVERY product on a scale of 0 to 100, and assign it a correct Display Category.
-1. Relevance (0-100): Does this product accurately match what we were looking for?
-2. Suitability (0-100): Does it match the constraints?
+1. Relevance (0-100): Does this product accurately match what we were looking for conceptually? Be STRICT. If the user asked for "chocolates", they want chocolate bars or boxes. A "chocolate bouquet" or a "chocolate cake" is a DIFFERENT concept and should score BELOW 70 for Relevance.
+2. Suitability (0-100): Does it match the constraints (e.g. budget)?
 3. Confidence (0-100): How confident are you that this is a real, physical product?
-4. Display Category: Kapruka's search is very literal and often returns the wrong items for a query (e.g. returning a football when searching for 'football shoes'). Look at the product's title and assign it to the correct, descriptive category (e.g. 'Football Shoes', 'Footballs', 'Accessories'). Do NOT categorize a ball as 'Shoes' just because the query was 'shoes'.
+4. Display Category: Group similar items into BROAD, logical categories (e.g., 'Chocolates', 'Cakes', 'Watches'). NEVER create a hyper-specific category that would only contain 1 item if it can belong to a broader group. Do NOT just copy the search query if it's too narrow.
 `);
 
   try {

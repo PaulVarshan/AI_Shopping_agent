@@ -67,7 +67,7 @@ DO write a natural, engaging introduction to the items below.`;
   const response = await model.invoke([prompt, ...state.messages]);
   
   return {
-    messages: [response],
+    actionSummaries: [{ type: "SEARCH", text: response.content }],
     searchHistory: { shownProducts: newShownProducts }
   };
 }

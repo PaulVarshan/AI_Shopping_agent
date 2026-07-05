@@ -21,6 +21,43 @@ export interface ContextUpdate {
   contextData?: ShoppingContext | null;
 }
 
+export interface CartItem {
+  product: any;
+  quantity: number;
+}
+
+export interface Cart {
+  items: CartItem[];
+  subtotal: number;
+}
+
+export interface ShoppingSession {
+  stage: "DISCOVERY" | "CART" | "DELIVERY" | "PAYMENT" | "CONFIRMATION";
+  occasion?: string;
+  recipient?: string;
+  budget?: number;
+  delivery?: {
+    province?: string;
+    city?: string;
+    address?: string;
+  };
+  paymentLink?: string;
+  notes?: string;
+}
+
+export interface ProductContext {
+  results: any[];
+  highlighted: any[];
+  selected: any[];
+  recommended: any[];
+}
+
+export interface CustomerProfile {
+  preferences: string[];
+  dislikes: string[];
+  preferredDelivery?: { province?: string; city?: string; address?: string };
+}
+
 
 export const ShoppingState = Annotation.Root({
   messages: Annotation<BaseMessage[]>({
@@ -111,4 +148,38 @@ export const ShoppingState = Annotation.Root({
     reducer: (x, y) => y === undefined ? x : y,
     default: () => null,
   }),
+  
+  // New State variables for Phase 1 Flow
+  cart: Annotation<Cart>({
+    reducer: (x, y) => y ?? x,
+    default: () => ({ items: [], subtotal: 0 }),
+  }),
+  cartVersion: Annotation<number>({
+    reducer: (x, y) => y ?? x,
+    default: () => 0,
+  }),
+  shoppingSession: Annotation<ShoppingSession>({
+    reducer: (x, y) => ({ ...x, ...y }),
+    default: () => ({ stage: "DISCOVERY" }),
+  }),
+  productContext: Annotation<ProductContext>({
+    reducer: (x, y) => ({ ...x, ...y }),
+    default: () => ({ results: [], highlighted: [], selected: [], recommended: [] }),
+  }),
+  customerProfile: Annotation<CustomerProfile>({
+    reducer: (x, y) => ({ ...x, ...y }),
+    default: () => ({ preferences: [], dislikes: [] }),
+  }),
+  plannerActions: Annotation<any[]>({
+    reducer: (x, y) => y ?? x,
+    default: () => [],
+  }),
+  actionSummaries: Annotation<any[]>({
+    reducer: (x, y) => [...x, ...y],
+    default: () => [],
+  }),
+  finalResponse: Annotation<{ text: string; quickReplies?: string[]; } | null>({
+    reducer: (x, y) => y ?? x,
+    default: () => null,
+  })
 });
