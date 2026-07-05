@@ -181,7 +181,7 @@ const ChatWindow: React.FC = () => {
         cart={cart}
         onCheckout={handleCheckout}
         onUpdateQuantity={handleUpdateQuantity}
-        onRemoveItem={handleRemoveItem}
+        onRemove={handleRemoveItem}
       />
       <HistorySidebar />
 
