@@ -1,108 +1,170 @@
 .card {
-  background-color: var(--bg-card);
-  border-radius: 8px;
+  background: rgba(30, 30, 30, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 16px;
   overflow: hidden;
-  width: 220px;
+  width: 240px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   cursor: pointer;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: transform 0.2s, border-color 0.2s;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  position: relative;
 }
 
 .card:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent);
-  box-shadow: 0 4px 20px rgba(245, 197, 24, 0.2);
+  transform: translateY(-4px) scale(1.02);
+  border-color: rgba(245, 197, 24, 0.4);
+  box-shadow: 0 10px 40px rgba(245, 197, 24, 0.15);
+  background: rgba(40, 40, 40, 0.6);
 }
 
 .imageContainer {
   position: relative;
   width: 100%;
-  height: 180px;
-  background-color: #ffffff;
+  height: 200px;
+  background-color: rgba(255, 255, 255, 0.95);
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 
 .image {
   object-fit: contain;
   width: 100%;
   height: 100%;
-  padding: 1rem;
+  padding: 1.5rem;
+  transition: transform 0.4s ease;
+}
+
+.card:hover .image {
+  transform: scale(1.05);
 }
 
 .kaprukaBadge {
   position: absolute;
-  bottom: 0px;
-  left: 0px;
-  background-color: var(--header-bg);
+  top: 12px;
+  left: 12px;
+  background-color: rgba(0, 0, 0, 0.8);
   color: #fff;
   font-family: sans-serif;
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 4px 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 4px;
   letter-spacing: 0.5px;
   z-index: 1;
+  text-transform: uppercase;
+}
+
+/* Secondary Actions Overlay (Save, Compare, Similar) */
+.secondaryActions {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 2;
+  opacity: 0;
+  transform: translateX(10px);
+  transition: all 0.3s ease;
+}
+
+.card:hover .secondaryActions {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.iconBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #333;
+  font-size: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  transition: all 0.2s;
+}
+
+.iconBtn:hover {
+  background: var(--accent, #f5c518);
+  color: #000;
+  transform: scale(1.1);
 }
 
 .content {
-  padding: 0.8rem;
+  padding: 1.2rem;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.6rem;
+  flex: 1;
 }
 
 .title {
-  color: var(--text-secondary, #cccccc);
-  font-size: 0.85rem;
-  font-weight: 400;
+  color: #e0e0e0;
+  font-size: 0.95rem;
+  font-weight: 500;
   margin: 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   line-height: 1.4;
+  height: 2.8em; /* Reserve exactly 2 lines of space to prevent layout shift */
 }
 
 .priceRow {
   display: flex;
   align-items: center;
-  margin-top: 2px;
+  margin-top: auto;
 }
 
 .price {
-  color: var(--text-primary, #ffffff);
-  font-size: 1.1rem;
-  font-weight: 500;
+  color: var(--accent, #f5c518);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
 }
 
-.actions {
-  display: flex;
-  margin-top: 0.5rem;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.card:hover .actions {
-  opacity: 1;
+/* Primary Action: Add to Cart */
+.primaryAction {
+  margin-top: 0.8rem;
 }
 
 .addToCartBtn {
   width: 100%;
-  background-color: var(--accent, #f5c518);
+  background: linear-gradient(135deg, #f5c518 0%, #e5b515 100%);
   color: #000;
   border: none;
-  padding: 0.6rem;
-  border-radius: 4px;
-  font-weight: 600;
-  font-size: 0.9rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.95rem;
   cursor: pointer;
-  transition: background-color 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s;
+  box-shadow: 0 4px 15px rgba(245, 197, 24, 0.2);
 }
 
 .addToCartBtn:hover {
-  background-color: #e5b515;
+  background: linear-gradient(135deg, #ffd740 0%, #f5c518 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(245, 197, 24, 0.3);
+}
+
+.addToCartBtn:active {
+  transform: translateY(0);
 }

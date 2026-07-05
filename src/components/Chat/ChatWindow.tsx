@@ -108,6 +108,18 @@ const ChatWindow: React.FC = () => {
     handleSendMessage(`Add ${product.name} to cart`);
   };
 
+  const handleSave = (product: any) => {
+    handleSendMessage(`Save ${product.name} for later`);
+  };
+
+  const handleCompare = (product: any) => {
+    handleSendMessage(`Compare ${product.name} with similar items`);
+  };
+
+  const handleSimilar = (product: any) => {
+    handleSendMessage(`Find products similar to ${product.name}`);
+  };
+
   const handleUpdateQuantity = (productId: string, quantity: number) => {
     handleSendMessage(`Change quantity of ${productId} to ${quantity}`);
   };
@@ -160,13 +172,25 @@ const ChatWindow: React.FC = () => {
                     {msg.productGroups!.length > 1 && (
                       <h4 style={{ margin: '0 0 10px 0', color: '#fff', fontSize: '15px', textTransform: 'capitalize', paddingLeft: '1rem' }}>{group.title}</h4>
                     )}
-                    <ProductCarousel products={group.products} onAddToCart={handleAddToCart} />
+                    <ProductCarousel 
+                      products={group.products} 
+                      onAddToCart={handleAddToCart}
+                      onSave={handleSave}
+                      onCompare={handleCompare}
+                      onSimilar={handleSimilar} 
+                    />
                   </div>
                 ))}
               </div>
             ) : msg.products && msg.products.length > 0 ? (
               <div style={{ padding: '10px 0', overflow: 'hidden' }}>
-                <ProductCarousel products={msg.products} onAddToCart={handleAddToCart} />
+                <ProductCarousel 
+                  products={msg.products} 
+                  onAddToCart={handleAddToCart}
+                  onSave={handleSave}
+                  onCompare={handleCompare}
+                  onSimilar={handleSimilar} 
+                />
               </div>
             ) : null}
           </React.Fragment>

@@ -6,15 +6,24 @@ import ProductCard from './ProductCard';
 interface ProductCarouselProps {
   products: any[];
   onAddToCart?: (product: any) => void;
+  onSave?: (product: any) => void;
+  onCompare?: (product: any) => void;
+  onSimilar?: (product: any) => void;
 }
 
-const ProductCarousel: React.FC<ProductCarouselProps> = ({ products, onAddToCart }) => {
+const ProductCarousel: React.FC<ProductCarouselProps> = ({ 
+  products, 
+  onAddToCart,
+  onSave,
+  onCompare,
+  onSimilar
+}) => {
   const [activeIndex, setActiveIndex] = useState(0);
 
   if (!products || products.length === 0) return null;
 
   return (
-    <div style={{ position: 'relative', width: '100%', height: '320px', display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}>
+    <div style={{ position: 'relative', width: '100%', height: '360px', display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}>
       {products.map((product, index) => {
         const offset = index - activeIndex;
         
@@ -22,7 +31,7 @@ const ProductCarousel: React.FC<ProductCarouselProps> = ({ products, onAddToCart
         if (Math.abs(offset) > 3) return null;
         
         // Calculate transforms for the coverflow effect
-        const translateX = offset * 160; // Pixels to shift left/right
+        const translateX = offset * 180; // Slightly wider for the new card size
         const scale = 1 - Math.abs(offset) * 0.15; // Make background cards smaller
         const zIndex = 100 - Math.abs(offset);
         const opacity = Math.abs(offset) > 2 ? 0 : 1;
@@ -55,6 +64,9 @@ const ProductCarousel: React.FC<ProductCarouselProps> = ({ products, onAddToCart
             isActive={offset === 0}
             onClick={handleClick}
             onAddToCart={onAddToCart}
+            onSave={onSave}
+            onCompare={onCompare}
+            onSimilar={onSimilar}
             style={style}
           />
         );

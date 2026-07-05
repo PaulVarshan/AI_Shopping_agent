@@ -5,10 +5,9 @@
     "confidence": 0.9
   },
   "language": "english",
-  "contextAction": "none",
+  "contextAction": "update",
   "shoppingContext": {
     "category": "chocolate",
-    "brand": "Kitkat",
-    "product": "4 Bars Chocolate 41g UK"
+    "product": "Ritzbury Dubai Style Chocolate Kunafa Creamy Caramel 100g"
   }
 }
