@@ -7,7 +7,9 @@ import ProductCarousel from './ProductCarousel';
 import ProductCard from './ProductCard';
 import ChatInput from './ChatInput';
 import CartSidebar from './CartSidebar';
+import HistorySidebar from './HistorySidebar';
 import { useCart } from '../../context/CartContext';
+import { useHistory } from '../../context/HistoryContext';
 
 interface Message {
   id: string;
@@ -27,10 +29,43 @@ const ChatWindow: React.FC = () => {
     isSidebarOpen, setIsSidebarOpen,
     handleAddToCart, handleUpdateQuantity, handleRemoveItem 
   } = useCart();
+  
+  const { currentConversationId, setCurrentConversationId, fetchConversations } = useHistory();
 
   const [shoppingSession, setShoppingSession] = useState<any>({ stage: "DISCOVERY" });
   const [productContext, setProductContext] = useState<any>({ results: [], highlighted: [], selected: [], recommended: [] });
   const [customerProfile, setCustomerProfile] = useState<any>({ preferences: [], dislikes: [] });
+
+  React.useEffect(() => {
+    if (!currentConversationId) {
+      setMessages([]);
+      setShoppingSession({ stage: "DISCOVERY" });
+      setProductContext({ results: [], highlighted: [], selected: [], recommended: [] });
+      setCustomerProfile({ preferences: [], dislikes: [] });
+      return;
+    }
+
+    const loadHistory = async () => {
+      try {
+        const response = await fetch(`/api/history/${currentConversationId}`);
+        if (response.ok) {
+          const data = await response.json();
+          const loadedMessages = data.map((m: any) => ({
+            id: m.id,
+            text: m.content,
+            time: new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            isUser: m.role === 'user',
+            products: m.role === 'assistant' && m.context ? m.context : [],
+            productGroups: m.role === 'assistant' && m.context ? [{ title: "Products", products: m.context }] : []
+          }));
+          setMessages(loadedMessages);
+        }
+      } catch (error) {
+        console.error("Failed to load history", error);
+      }
+    };
+    loadHistory();
+  }, [currentConversationId]);
 
   const handleSendMessage = async (text: string) => {
     // Add user message to state
@@ -60,7 +95,8 @@ const ChatWindow: React.FC = () => {
           cartVersion,
           shoppingSession,
           productContext,
-          customerProfile
+          customerProfile,
+          conversationId: currentConversationId
         }),
       });
 
@@ -91,6 +127,11 @@ const ChatWindow: React.FC = () => {
       if (data.shoppingSession) setShoppingSession(data.shoppingSession);
       if (data.productContext) setProductContext(data.productContext);
       if (data.customerProfile) setCustomerProfile(data.customerProfile);
+      
+      if (data.conversationId && data.conversationId !== currentConversationId) {
+        setCurrentConversationId(data.conversationId);
+        fetchConversations();
+      }
       
     } catch (error) {
       console.error('Error sending message:', error);
@@ -140,9 +181,10 @@ const ChatWindow: React.FC = () => {
         cart={cart}
         onCheckout={handleCheckout}
         onUpdateQuantity={handleUpdateQuantity}
-        onRemove={handleRemoveItem}
+        onRemoveItem={handleRemoveItem}
       />
-      
+      <HistorySidebar />
+
       <div className={styles.messagesArea}>
         {messages.map((msg, index) => (
           <React.Fragment key={msg.id}>

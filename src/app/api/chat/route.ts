@@ -1,13 +1,18 @@
 import { NextResponse } from 'next/server';
 import { app } from '../../../lib/agent/graph';
 import { HumanMessage, AIMessage } from '@langchain/core/messages';
+import { createClient } from '../../../lib/supabase/server';
+import { prisma } from '../../../lib/prisma/client';
 
 export const maxDuration = 60; // Allow Vercel to run this function for up to 60 seconds
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { message, messages, cart, cartVersion, shoppingSession, productContext, customerProfile } = body;
+    const { message, messages, cart, cartVersion, shoppingSession, productContext, customerProfile, conversationId } = body;
+
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
 
     let inputMessages = [];
     if (messages && Array.isArray(messages)) {
@@ -23,6 +28,30 @@ export async function POST(request: Request) {
         { error: 'Messages are required' },
         { status: 400 }
       );
+    }
+
+    let currentConversationId = conversationId;
+
+    if (user) {
+      if (!currentConversationId) {
+        // Create new conversation
+        const conversation = await prisma.conversation.create({
+          data: {
+            profile_id: user.id,
+            title: message ? message.substring(0, 50) : "New Chat",
+          }
+        });
+        currentConversationId = conversation.id;
+      }
+
+      // Save user message
+      await prisma.message.create({
+        data: {
+          conversation_id: currentConversationId,
+          role: 'user',
+          content: message || inputMessages[inputMessages.length - 1].content.toString()
+        }
+      });
     }
 
     // Prepare initial state
@@ -74,6 +103,18 @@ export async function POST(request: Request) {
       productGroups.push({ title: kw, products: prods });
     });
 
+    if (user && currentConversationId) {
+      // Save AI message
+      await prisma.message.create({
+        data: {
+          conversation_id: currentConversationId,
+          role: 'assistant',
+          content: responseText,
+          context: products.length > 0 ? JSON.parse(JSON.stringify(products)) : null
+        }
+      });
+    }
+
     return NextResponse.json({
       message: responseText,
       quickReplies: state.finalResponse?.quickReplies || [],
@@ -83,11 +124,11 @@ export async function POST(request: Request) {
       cartVersion: state.cartVersion,
       shoppingSession: state.shoppingSession,
       productContext: state.productContext,
-      customerProfile: state.customerProfile
+      customerProfile: state.customerProfile,
+      conversationId: currentConversationId
     });
   } catch (error: any) {
     console.error('Error in chat API:', error);
-    // require('fs').appendFileSync('api_error.log', new Date().toISOString() + '\\n' + error.stack + '\\n\\n');
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

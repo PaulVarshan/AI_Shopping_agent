@@ -5,11 +5,13 @@ import styles from './Header.module.css';
 import Image from 'next/image';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useCart } from '../../context/CartContext';
+import { useHistory } from '../../context/HistoryContext';
 import { createClient } from '../../lib/supabase/client';
 
 const Header = () => {
   const { setIsModalOpen, favorites } = useFavorites();
-  const { cart, setIsSidebarOpen } = useCart();
+  const { cart, setIsSidebarOpen: setIsCartOpen } = useCart();
+  const { setIsSidebarOpen: setIsHistoryOpen } = useHistory();
   const [user, setUser] = useState(null);
   const supabase = createClient();
 
@@ -51,6 +53,15 @@ const Header = () => {
       
       <nav className={styles.nav}>
         <a href="#" className={`${styles.navLink} ${styles.active}`}>Chat</a>
+        {user && (
+          <a 
+            href="#" 
+            className={styles.navLink}
+            onClick={(e) => { e.preventDefault(); setIsHistoryOpen(true); }}
+          >
+            History
+          </a>
+        )}
         <a 
           href="#" 
           className={styles.navLink}
@@ -61,7 +72,7 @@ const Header = () => {
         <a 
           href="#" 
           className={styles.navLink}
-          onClick={(e) => { e.preventDefault(); setIsSidebarOpen(true); }}
+          onClick={(e) => { e.preventDefault(); setIsCartOpen(true); }}
         >
           Cart {totalCartItems > 0 && `(${totalCartItems})`}
         </a>

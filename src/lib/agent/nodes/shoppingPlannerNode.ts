@@ -94,6 +94,14 @@ ${JSON.stringify(state.shoppingContext || {})}
   
   if (searchPlan) {
     result.searchPlan = searchPlan;
+  } else {
+    // Check for direct chat actions like CLARIFY or SMALL_TALK
+    const directAction = plan.actions.find((a: any) => ["CLARIFY", "SMALL_TALK"].includes(a.type));
+    if (directAction && directAction.messageToUser) {
+      result.finalResponse = { text: directAction.messageToUser };
+      // Also add it to action summaries just in case
+      result.actionSummaries = [{ type: directAction.type, text: directAction.messageToUser }];
+    }
   }
   
   return result;

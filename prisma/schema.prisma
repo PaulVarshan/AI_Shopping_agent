@@ -15,6 +15,8 @@ model Profile {
   currency         String?
   budget_range     String?
   shopping_persona String?
+  cart             Json?
+  favorites        Json?
   created_at       DateTime            @default(now())
   
   preferences      ShoppingPreference?

@@ -20,6 +20,70 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [cart, setCart] = useState<any>({ items: [], subtotal: 0 });
   const [cartVersion, setCartVersion] = useState<number>(0);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isInitialized, setIsInitialized] = useState(false);
+
+  // Load initial state
+  React.useEffect(() => {
+    const loadCart = async () => {
+      // First try to load from localStorage for immediate feedback
+      const localCart = localStorage.getItem('serene_cart');
+      if (localCart) {
+        try {
+          setCart(JSON.parse(localCart));
+        } catch (e) {}
+      }
+
+      // Then try to load from cloud if authenticated
+      try {
+        const response = await fetch('/api/profile/state');
+        if (response.ok) {
+          const data = await response.json();
+          if (data.cart && data.cart.items && data.cart.items.length > 0) {
+            setCart(data.cart);
+            localStorage.setItem('serene_cart', JSON.stringify(data.cart));
+          }
+        }
+      } catch (error) {
+        console.error("Failed to load cart from cloud", error);
+      }
+      setIsInitialized(true);
+    };
+
+    loadCart();
+  }, []);
+
+  // Save state on change
+  React.useEffect(() => {
+    if (!isInitialized) return;
+    
+    // Save locally
+    localStorage.setItem('serene_cart', JSON.stringify(cart));
+
+    // Save to cloud (debounced slightly to prevent spamming)
+    const timer = setTimeout(() => {
+      fetch('/api/profile/state', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cart })
+      }).catch(err => console.error('Failed to sync cart to cloud', err));
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [cart, isInitialized]);
+
+  // Listen for logout
+  React.useEffect(() => {
+    import('../lib/supabase/client').then(({ createClient }) => {
+      const supabase = createClient();
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+        if (event === 'SIGNED_OUT') {
+          setCart({ items: [], subtotal: 0 });
+          localStorage.removeItem('serene_cart');
+        }
+      });
+      return () => subscription.unsubscribe();
+    });
+  }, []);
 
   const handleAddToCart = (product: any) => {
     setCart((prevCart: any) => {

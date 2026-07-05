@@ -2,6 +2,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { FavoritesProvider } from "../context/FavoritesContext";
 import { CartProvider } from "../context/CartContext";
+import { HistoryProvider } from "../context/HistoryContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,11 +23,13 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body>
-        <CartProvider>
-          <FavoritesProvider>
-            {children}
-          </FavoritesProvider>
-        </CartProvider>
+        <HistoryProvider>
+          <CartProvider>
+            <FavoritesProvider>
+              {children}
+            </FavoritesProvider>
+          </CartProvider>
+        </HistoryProvider>
       </body>
     </html>
   );
