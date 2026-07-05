@@ -7,6 +7,7 @@ import ProductCarousel from './ProductCarousel';
 import ProductCard from './ProductCard';
 import ChatInput from './ChatInput';
 import CartSidebar from './CartSidebar';
+import { useCart } from '../../context/CartContext';
 
 interface Message {
   id: string;
@@ -20,11 +21,13 @@ interface Message {
 const ChatWindow: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  
-  // Shopping State
-  const [cart, setCart] = useState<any>({ items: [], subtotal: 0 });
-  const [cartVersion, setCartVersion] = useState<number>(0);
+  const { 
+    cart, setCart, 
+    cartVersion, setCartVersion, 
+    isSidebarOpen, setIsSidebarOpen,
+    handleAddToCart, handleUpdateQuantity, handleRemoveItem 
+  } = useCart();
+
   const [shoppingSession, setShoppingSession] = useState<any>({ stage: "DISCOVERY" });
   const [productContext, setProductContext] = useState<any>({ results: [], highlighted: [], selected: [], recommended: [] });
   const [customerProfile, setCustomerProfile] = useState<any>({ preferences: [], dislikes: [] });
@@ -103,27 +106,6 @@ const ChatWindow: React.FC = () => {
     }
   };
 
-  const handleAddToCart = (product: any) => {
-    // Mutate cart locally without LLM roundtrip
-    setCart((prevCart: any) => {
-      const newItems = [...(prevCart.items || [])];
-      const existing = newItems.find((i: any) => i.product.id === product.id);
-      if (existing) {
-        existing.quantity += 1;
-      } else {
-        newItems.push({ product, quantity: 1 });
-      }
-      
-      const newSubtotal = newItems.reduce((acc, item) => {
-        let price = typeof item.product.price === 'object' ? item.product.price.amount : item.product.price;
-        if (typeof price === 'string') price = parseFloat(price.replace(/[^0-9.]/g, ''));
-        return acc + ((price || 0) * item.quantity);
-      }, 0);
-      
-      return { items: newItems, subtotal: newSubtotal };
-    });
-    setCartVersion((v: number) => v + 1); // bump version so backend syncs it on next message
-  };
 
   const handleSave = (product: any) => {
     handleSendMessage(`Save ${product.name} for later`);
@@ -131,45 +113,6 @@ const ChatWindow: React.FC = () => {
 
   const handleSimilar = (product: any) => {
     handleSendMessage(`Find products similar to ${product.name}`);
-  };
-
-  const handleUpdateQuantity = (productId: string, quantity: number) => {
-    if (quantity <= 0) {
-      handleRemoveItem(productId);
-      return;
-    }
-    
-    setCart((prevCart: any) => {
-      const newItems = [...(prevCart.items || [])];
-      const existing = newItems.find((i: any) => i.product.id === productId);
-      if (existing) {
-        existing.quantity = quantity;
-      }
-      
-      const newSubtotal = newItems.reduce((acc, item) => {
-        let price = typeof item.product.price === 'object' ? item.product.price.amount : item.product.price;
-        if (typeof price === 'string') price = parseFloat(price.replace(/[^0-9.]/g, ''));
-        return acc + ((price || 0) * item.quantity);
-      }, 0);
-      
-      return { items: newItems, subtotal: newSubtotal };
-    });
-    setCartVersion((v: number) => v + 1);
-  };
-
-  const handleRemoveItem = (productId: string) => {
-    setCart((prevCart: any) => {
-      const newItems = (prevCart.items || []).filter((i: any) => i.product.id !== productId);
-      
-      const newSubtotal = newItems.reduce((acc: number, item: any) => {
-        let price = typeof item.product.price === 'object' ? item.product.price.amount : item.product.price;
-        if (typeof price === 'string') price = parseFloat(price.replace(/[^0-9.]/g, ''));
-        return acc + ((price || 0) * item.quantity);
-      }, 0);
-      
-      return { items: newItems, subtotal: newSubtotal };
-    });
-    setCartVersion((v: number) => v + 1);
   };
 
   const handleCheckout = () => {

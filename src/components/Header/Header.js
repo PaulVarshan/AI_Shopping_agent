@@ -4,10 +4,12 @@ import React, { useEffect, useState } from 'react';
 import styles from './Header.module.css';
 import Image from 'next/image';
 import { useFavorites } from '../../context/FavoritesContext';
+import { useCart } from '../../context/CartContext';
 import { createClient } from '../../lib/supabase/client';
 
 const Header = () => {
   const { setIsModalOpen, favorites } = useFavorites();
+  const { cart, setIsSidebarOpen } = useCart();
   const [user, setUser] = useState(null);
   const supabase = createClient();
 
@@ -39,6 +41,8 @@ const Header = () => {
     await supabase.auth.signOut();
   };
 
+  const totalCartItems = cart?.items?.reduce((acc, item) => acc + item.quantity, 0) || 0;
+
   return (
     <header className={styles.header}>
       <div className={styles.logo}>
@@ -54,7 +58,13 @@ const Header = () => {
         >
           Favourites {favorites.length > 0 && `(${favorites.length})`}
         </a>
-        <a href="#" className={styles.navLink}>Cart</a>
+        <a 
+          href="#" 
+          className={styles.navLink}
+          onClick={(e) => { e.preventDefault(); setIsSidebarOpen(true); }}
+        >
+          Cart {totalCartItems > 0 && `(${totalCartItems})`}
+        </a>
       </nav>
 
       <div className={styles.controls}>
