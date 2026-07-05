@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import styles from './ChatWindow.module.css';
-import ChatHeader from './ChatHeader';
 import MessageBubble from './MessageBubble';
 import ProductCarousel from './ProductCarousel';
 import ProductCard from './ProductCard';
@@ -78,7 +77,6 @@ const ChatWindow: React.FC = () => {
 
   return (
     <div className={styles.container}>
-      <ChatHeader />
       
       <div className={styles.messagesArea}>
         {messages.map((msg, index) => (

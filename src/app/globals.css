@@ -1,17 +1,18 @@
 :root {
-  --background: #161A19; /* dark greenish gray body background */
+  --background: #1A0F2E; /* deep purple-black body background */
   --foreground: #FFFFFF;
-  --bg-panel: #222426; /* chat window background */
-  --bg-message-bot: #383A3C;
-  --bg-message-user: #2DF1C1;
-  --bg-card: #2A2D30;
-  --bg-input: #2E3033;
+  --bg-panel: #221440; /* chat window background */
+  --bg-message-bot: #2D1B55; /* slightly lighter purple for bot messages */
+  --bg-message-user: #F5C518; /* kapruka gold/yellow for user messages */
+  --bg-card: #2D1B55;
+  --bg-input: #2D1B55;
   --text-primary: #FFFFFF;
-  --text-secondary: #A0A5AA;
-  --text-user-message: #0F3D30;
-  --accent: #2DF1C1; /* teal */
-  --accent-dark: #20B38E;
-  --border-color: #383A3C;
+  --text-secondary: #B8A8D8; /* muted purple-lavender */
+  --text-user-message: #1A0F2E; /* dark text on yellow */
+  --accent: #F5C518; /* kapruka gold */
+  --accent-dark: #D4A800;
+  --border-color: #3D2570;
+  --header-bg: #3D1A6E; /* kapruka header purple */
 }
 
 html {

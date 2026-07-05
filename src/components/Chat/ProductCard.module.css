@@ -13,7 +13,8 @@
 
 .card:hover {
   transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.3);
+  border-color: var(--accent);
+  box-shadow: 0 4px 20px rgba(245, 197, 24, 0.2);
 }
 
 .imageContainer {
@@ -37,7 +38,7 @@
   position: absolute;
   bottom: 0px;
   left: 0px;
-  background-color: #3b236d;
+  background-color: var(--header-bg);
   color: #fff;
   font-family: sans-serif;
   font-size: 0.75rem;
