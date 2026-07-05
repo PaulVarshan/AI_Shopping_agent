@@ -21,16 +21,18 @@ export async function relevanceScoringNode(state: typeof ShoppingState.State) {
     title: p.title || p.name || "",
     price: p.price || "",
     category: p.category || "",
-    evidence: p._searchEvidence ? p._searchEvidence.reason : "General Search"
+    expectedCategory: p._searchEvidence ? p._searchEvidence.expectedCategory : "General",
+    queryThatFoundIt: p._searchEvidence ? p._searchEvidence.query : ""
   }));
 
   const scoringSchema = z.object({
     scores: z.array(z.object({
       id: z.string().describe("The product ID"),
-      relevance: z.number().describe("Score 0-100: How relevant is this exact product to the search objective?"),
-      suitability: z.number().describe("Score 0-100: How suitable is this for the user's constraints (e.g. occasion, gender)?"),
-      confidence: z.number().describe("Score 0-100: Confidence in this evaluation based on the product title/description."),
-    })).describe("Scores for every product provided in the list.")
+      relevance: z.number().describe("Score 0-100: How relevant is this exact product to the overall search objective?"),
+      suitability: z.number().describe("Score 0-100: How suitable is this for the user's constraints?"),
+      confidence: z.number().describe("Score 0-100: Confidence in this evaluation."),
+      displayCategory: z.string().describe("Categorize this product based on what it ACTUALLY is (e.g. 'Football' if it's a ball, 'Shoes' if it's a shoe). Do not blindly use the queryThatFoundIt if the product is something else.")
+    })).describe("Scores and categories for every product provided in the list.")
   });
 
   const structuredLlm = model.withStructuredOutput(scoringSchema, {
@@ -45,12 +47,11 @@ Constraints: ${JSON.stringify(state.searchPlan?.constraints || {})}
 And here is a list of products retrieved from the search API:
 ${JSON.stringify(simplifiedProducts, null, 2)}
 
-Your job is to score EVERY product on a scale of 0 to 100.
-1. Relevance (0-100): Does this product accurately match what we were looking for? (e.g., A "Football Boot" is 100 for football shoes, but a "Football keychain" is 20 if we wanted shoes).
-2. Suitability (0-100): Does it match the constraints? (e.g. if constraint is gender: female, a "Men's Wallet" gets 0).
-3. Confidence (0-100): How confident are you that this is a real, physical product and not a promotional placeholder or wildly mispriced item?
-
-Return the scores for ALL products.
+Your job is to score EVERY product on a scale of 0 to 100, and assign it a correct Display Category.
+1. Relevance (0-100): Does this product accurately match what we were looking for?
+2. Suitability (0-100): Does it match the constraints?
+3. Confidence (0-100): How confident are you that this is a real, physical product?
+4. Display Category: Kapruka's search is very literal and often returns the wrong items for a query (e.g. returning a football when searching for 'football shoes'). Look at the product's title and assign it to the correct, descriptive category (e.g. 'Football Shoes', 'Footballs', 'Accessories'). Do NOT categorize a ball as 'Shoes' just because the query was 'shoes'.
 `);
 
   try {

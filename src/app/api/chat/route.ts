@@ -38,7 +38,15 @@ export async function POST(request: Request) {
     const groupedMap = new Map();
     
     products.forEach((p: any) => {
-      const kw = p._searchKeyword || 'Products';
+      let kw = 'Products';
+      if (p._scores && p._scores.displayCategory) {
+        kw = p._scores.displayCategory;
+      } else if (p._searchEvidence && p._searchEvidence.query) {
+        kw = p._searchEvidence.query;
+      } else if (p._searchKeyword) {
+        kw = p._searchKeyword; // legacy support
+      }
+      
       if (!groupedMap.has(kw)) groupedMap.set(kw, []);
       groupedMap.get(kw).push(p);
     });

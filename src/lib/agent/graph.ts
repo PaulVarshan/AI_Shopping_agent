@@ -37,7 +37,7 @@ function routeAfterPlanner(state: typeof ShoppingState.State) {
 
 function routeAfterEvaluation(state: typeof ShoppingState.State) {
   const attempts = state.searchHistory?.attempts || [];
-  const maxRounds = state.searchBudget?.maxSearchRounds || 2;
+  const maxRounds = state.searchBudget?.maxSearchRounds || 3;
   const lastAttempt = attempts[attempts.length - 1];
 
   // Loop back if we haven't hit the max rounds AND the search failed or had poor coverage

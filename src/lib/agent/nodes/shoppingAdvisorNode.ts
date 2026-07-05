@@ -20,15 +20,6 @@ export async function shoppingAdvisorNode(state: typeof ShoppingState.State) {
     conversationTurn: state.messages.length
   }));
 
-  if (!hasProducts) {
-    const failureReason = state.searchHistory?.attempts?.[state.searchHistory.attempts.length - 1]?.searchQuality?.failureReason || "No suitable items found.";
-    const noResultsMsg = new AIMessage(`I couldn't find any products that match your exact criteria right now (${failureReason}). You might want to adjust your budget or expand your search. How else can I assist you?`);
-    return { 
-      messages: [noResultsMsg],
-      searchHistory: { shownProducts: newShownProducts }
-    };
-  }
-
   // Calculate the style persona
   const persona = state.searchPlan?.shoppingStyle || "assistant";
   let personaInstruction = "Act as a helpful shopping assistant.";
@@ -42,22 +33,36 @@ export async function shoppingAdvisorNode(state: typeof ShoppingState.State) {
 
   // Get failure reasons / missing items from the evaluator
   const lastAttempt = state.searchHistory?.attempts?.[state.searchHistory.attempts.length - 1];
-  const missingContext = lastAttempt?.searchQuality?.failureReason 
-    ? `\nBe transparent with the user: ${lastAttempt.searchQuality.failureReason}. Tell them what you couldn't find.`
-    : "";
+  const failureReason = lastAttempt?.searchQuality?.failureReason;
 
-  const prompt = new SystemMessage(`You are a Shopping Advisor.
+  let promptContent = `You are a Shopping Advisor.
 ${personaInstruction}
 
 The user's objective is: ${state.searchPlan?.objective || "Find products"}
+Constraints: ${JSON.stringify(state.searchPlan?.constraints || {})}
 
-We have successfully found ${results.length} highly relevant products.
+`;
+
+  if (!hasProducts) {
+    promptContent += `Unfortunately, we found ZERO highly relevant products matching the user's exact criteria.
+Failure Reason from Evaluator: ${failureReason || "No suitable items found"}
+
+Your job is to write a short, empathetic 1-3 sentence conversational response explaining SPECIFICALLY why we couldn't find what they wanted (e.g. "I couldn't find any basketballs under 4000 LKR...").
+Suggest a specific, logical next step (e.g. "Would you like to try increasing your budget to 6000 LKR, or should I look for a different brand?").`;
+  } else {
+    const missingContext = failureReason 
+      ? `\nBe transparent with the user: ${failureReason}. Tell them what you couldn't find.`
+      : "";
+
+    promptContent += `We have successfully found ${results.length} highly relevant products.
 ${missingContext}
 
 Your job is to write a short, 1-3 sentence conversational response presenting these products to the user.
 DO NOT list the products individually (the UI will display them as rich cards below your message).
-DO write a natural, engaging introduction to the items below.
-`);
+DO write a natural, engaging introduction to the items below.`;
+  }
+
+  const prompt = new SystemMessage(promptContent);
 
   const response = await model.invoke([prompt, ...state.messages]);
   

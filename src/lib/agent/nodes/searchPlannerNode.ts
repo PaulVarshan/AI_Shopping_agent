@@ -59,6 +59,7 @@ CRITICAL INSTRUCTIONS:
 3. DO NOT include prices, budgets, or currency words in the search keywords.
 4. Keep the 'query' strings very simple for the e-commerce API (e.g., "dress shirt" instead of "formal dress shirt under 20000").
 5. Output robust Search Evidence (intent, expectedCategory, and reason) for each query so the system knows exactly why it's being executed.
+6. If a word is commonly misspelled or has alternative spellings (e.g. "basket ball" vs "basketball", "tshirt" vs "t-shirt"), generate a query for EACH spelling variant to maximize the chance of a hit.
 `);
 
   const analysis = await structuredLlm.invoke([prompt, ...state.messages]);
