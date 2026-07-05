@@ -1,5 +1,6 @@
 import React from 'react';
 import styles from './ProductCard.module.css';
+import { useFavorites } from '../../context/FavoritesContext';
 
 interface ProductCardProps {
   product: any;
@@ -7,7 +8,6 @@ interface ProductCardProps {
   onClick?: () => void;
   onAddToCart?: (product: any) => void;
   onSave?: (product: any) => void;
-  onCompare?: (product: any) => void;
   onSimilar?: (product: any) => void;
   style?: React.CSSProperties;
 }
@@ -18,10 +18,12 @@ const ProductCard: React.FC<ProductCardProps> = ({
   onClick, 
   onAddToCart,
   onSave,
-  onCompare,
   onSimilar,
   style 
 }) => {
+  const { toggleFavorite, isFavorite } = useFavorites();
+  const isFav = isFavorite(product.id);
+
   return (
     <div 
       className={`${styles.card} ${isActive ? styles.active : ''}`}
@@ -34,18 +36,11 @@ const ProductCard: React.FC<ProductCardProps> = ({
         {/* Secondary Actions Overlay */}
         <div className={styles.secondaryActions}>
           <button 
-            className={styles.iconBtn} 
-            title="Save for Later"
-            onClick={(e) => { e.stopPropagation(); if (onSave) onSave(product); }}
+            className={`${styles.iconBtn} ${isFav ? styles.favorited : ''}`} 
+            title={isFav ? "Remove from Favorites" : "Save for Later"}
+            onClick={(e) => { e.stopPropagation(); toggleFavorite(product); }}
           >
-            ❤️
-          </button>
-          <button 
-            className={styles.iconBtn} 
-            title="Compare"
-            onClick={(e) => { e.stopPropagation(); if (onCompare) onCompare(product); }}
-          >
-            ⚖️
+            {isFav ? '❤️' : '🤍'}
           </button>
           <button 
             className={styles.iconBtn} 

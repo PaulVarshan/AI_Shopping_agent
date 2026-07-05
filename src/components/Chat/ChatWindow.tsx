@@ -104,16 +104,29 @@ const ChatWindow: React.FC = () => {
   };
 
   const handleAddToCart = (product: any) => {
-    // We send a conversational message to trigger the backend CartService deterministically
-    handleSendMessage(`Add ${product.name} to cart`);
+    // Mutate cart locally without LLM roundtrip
+    setCart((prevCart: any) => {
+      const newItems = [...(prevCart.items || [])];
+      const existing = newItems.find((i: any) => i.product.id === product.id);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        newItems.push({ product, quantity: 1 });
+      }
+      
+      const newSubtotal = newItems.reduce((acc, item) => {
+        let price = typeof item.product.price === 'object' ? item.product.price.amount : item.product.price;
+        if (typeof price === 'string') price = parseFloat(price.replace(/[^0-9.]/g, ''));
+        return acc + ((price || 0) * item.quantity);
+      }, 0);
+      
+      return { items: newItems, subtotal: newSubtotal };
+    });
+    setCartVersion((v: number) => v + 1); // bump version so backend syncs it on next message
   };
 
   const handleSave = (product: any) => {
     handleSendMessage(`Save ${product.name} for later`);
-  };
-
-  const handleCompare = (product: any) => {
-    handleSendMessage(`Compare ${product.name} with similar items`);
   };
 
   const handleSimilar = (product: any) => {
@@ -121,11 +134,42 @@ const ChatWindow: React.FC = () => {
   };
 
   const handleUpdateQuantity = (productId: string, quantity: number) => {
-    handleSendMessage(`Change quantity of ${productId} to ${quantity}`);
+    if (quantity <= 0) {
+      handleRemoveItem(productId);
+      return;
+    }
+    
+    setCart((prevCart: any) => {
+      const newItems = [...(prevCart.items || [])];
+      const existing = newItems.find((i: any) => i.product.id === productId);
+      if (existing) {
+        existing.quantity = quantity;
+      }
+      
+      const newSubtotal = newItems.reduce((acc, item) => {
+        let price = typeof item.product.price === 'object' ? item.product.price.amount : item.product.price;
+        if (typeof price === 'string') price = parseFloat(price.replace(/[^0-9.]/g, ''));
+        return acc + ((price || 0) * item.quantity);
+      }, 0);
+      
+      return { items: newItems, subtotal: newSubtotal };
+    });
+    setCartVersion((v: number) => v + 1);
   };
 
   const handleRemoveItem = (productId: string) => {
-    handleSendMessage(`Remove ${productId} from cart`);
+    setCart((prevCart: any) => {
+      const newItems = (prevCart.items || []).filter((i: any) => i.product.id !== productId);
+      
+      const newSubtotal = newItems.reduce((acc: number, item: any) => {
+        let price = typeof item.product.price === 'object' ? item.product.price.amount : item.product.price;
+        if (typeof price === 'string') price = parseFloat(price.replace(/[^0-9.]/g, ''));
+        return acc + ((price || 0) * item.quantity);
+      }, 0);
+      
+      return { items: newItems, subtotal: newSubtotal };
+    });
+    setCartVersion((v: number) => v + 1);
   };
 
   const handleCheckout = () => {
@@ -176,7 +220,6 @@ const ChatWindow: React.FC = () => {
                       products={group.products} 
                       onAddToCart={handleAddToCart}
                       onSave={handleSave}
-                      onCompare={handleCompare}
                       onSimilar={handleSimilar} 
                     />
                   </div>
@@ -188,7 +231,6 @@ const ChatWindow: React.FC = () => {
                   products={msg.products} 
                   onAddToCart={handleAddToCart}
                   onSave={handleSave}
-                  onCompare={handleCompare}
                   onSimilar={handleSimilar} 
                 />
               </div>

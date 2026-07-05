@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Profile {
+  id               String              @id @default(uuid())
+  display_name     String?
+  language         String?
+  currency         String?
+  budget_range     String?
+  shopping_persona String?
+  created_at       DateTime            @default(now())
+  
+  preferences      ShoppingPreference?
+  conversations    Conversation[]
+}
+
+model ShoppingPreference {
+  id                  String   @id @default(uuid())
+  profile_id          String   @unique
+  favorite_brands     String[]
+  favorite_categories String[]
+  delivery_district   String?
+  price_sensitivity   String?
+  preferred_payment   String?
+
+  profile             Profile  @relation(fields: [profile_id], references: [id], onDelete: Cascade)
+}
+
+model Conversation {
+  id         String    @id @default(uuid())
+  profile_id String
+  title      String?
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+
+  profile    Profile   @relation(fields: [profile_id], references: [id], onDelete: Cascade)
+  messages   Message[]
+}
+
+model Message {
+  id              String       @id @default(uuid())
+  conversation_id String
+  role            String       // "user", "assistant", etc.
+  content         String
+  created_at      DateTime     @default(now())
+  context         Json?        // Any product references or context
+
+  conversation    Conversation @relation(fields: [conversation_id], references: [id], onDelete: Cascade)
+}

@@ -1,13 +1,13 @@
 {
   "isShoppingRelated": true,
   "intent": {
-    "type": "cart_management",
+    "type": "search_products",
     "confidence": 0.9
   },
   "language": "english",
   "contextAction": "update",
   "shoppingContext": {
-    "category": "chocolate",
-    "product": "Ritzbury Dubai Style Chocolate Kunafa Creamy Caramel 100g"
+    "category": "sports",
+    "occasion": "gift"
   }
 }

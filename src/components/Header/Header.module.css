@@ -65,10 +65,46 @@
   color: var(--text-primary);
 }
 
+.userSection {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.loginBtn {
+  background: var(--accent, #f5c518);
+  color: #000;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.loginBtn:hover {
+  background: #ffdb4d;
+  transform: translateY(-1px);
+}
+
+.logoutBtn {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.logoutBtn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
 .avatar {
   width: 32px;
   height: 32px;
-  border-radius: 50%;
   overflow: hidden;
   border: 1px solid var(--border-color);
 }

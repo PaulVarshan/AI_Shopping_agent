@@ -7,7 +7,6 @@ interface ProductCarouselProps {
   products: any[];
   onAddToCart?: (product: any) => void;
   onSave?: (product: any) => void;
-  onCompare?: (product: any) => void;
   onSimilar?: (product: any) => void;
 }
 
@@ -15,7 +14,6 @@ const ProductCarousel: React.FC<ProductCarouselProps> = ({
   products, 
   onAddToCart,
   onSave,
-  onCompare,
   onSimilar
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -65,7 +63,6 @@ const ProductCarousel: React.FC<ProductCarouselProps> = ({
             onClick={handleClick}
             onAddToCart={onAddToCart}
             onSave={onSave}
-            onCompare={onCompare}
             onSimilar={onSimilar}
             style={style}
           />
